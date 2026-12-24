@@ -54,8 +54,7 @@ export type Project = {
  * Client features were checked against the live sites (September 2026) and the Google Play
  * listing and app source (December 2026). The internal system was checked against its own code,
  * docs and running dashboard. No results, metrics or client quotes. A project without a public
- * link must say so in `availability`, and nothing may suggest the trading system is profitable:
- * its own validation reports say it is not.
+ * link must say so in `availability`, and nothing may suggest the trading system is profitable.
  */
 export const projects: Project[] = [
   {
@@ -498,7 +497,7 @@ export const projects: Project[] = [
     summary:
       "An internal Automa8 system that scans crypto and forex markets, tests trading ideas against real costs and blocks anything that breaks its risk rules.",
     availability:
-      "This is an internal Automa8 system, so there is no public link. It is not a product, a signal service or financial advice. None of the strategies tested so far has passed our validation, and forward testing on paper continues.",
+      "This is an internal Automa8 system, so there is no public link. It is not a product, a signal service or financial advice. The strategies are still being tested on paper, and none is cleared for live trading yet.",
     cover: {
       base: "/work/scalping",
       alt: "Coin overview in the scalping system: live prices, setup status, entry, stop and target levels, with a label saying the levels are research and not trade signals",
@@ -597,12 +596,6 @@ export const projects: Project[] = [
           base: "/work/automa8-scalping-system/strategies",
           caption: "Strategy status: all three are switched off until one passes validation",
           alt: "Strategies page showing scalping, intraday and swing marked as disabled, with the missing evidence and risk limits for each",
-          kind: "desktop",
-        },
-        {
-          base: "/work/automa8-scalping-system/tests",
-          caption: "Test register with forward tests in progress and past results after fees",
-          alt: "Tests page with two forward paper tests in progress and a table of earlier tests marked as failed",
           kind: "desktop",
         },
         {
