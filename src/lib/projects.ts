@@ -2,11 +2,19 @@ export type Shot = {
   /** Path without the width suffix, e.g. "/work/khawaja-collection/product". */
   base: string;
   alt: string;
-  kind: "desktop" | "mobile";
+  /** "app" is a portrait store card (390x693) rather than a bare phone screenshot. */
+  kind: "desktop" | "mobile" | "app";
   /** Intrinsic height of the 1440px-wide desktop image (defaults to 900). */
   height?: number;
   /** Short visible caption for gallery images. */
   caption?: string;
+};
+
+export type ProjectLink = {
+  kind: "website" | "google-play";
+  url: string;
+  /** Visible link text, e.g. the domain. */
+  label: string;
 };
 
 export type CaseSection = { paragraphs: string[] };
@@ -22,9 +30,11 @@ export type Project = {
   homeDescription: string;
   /** One or two lines for the /projects page. */
   summary: string;
-  location: string;
-  url: string;
-  domain: string;
+  location?: string;
+  /** Where a visitor can see the real thing. Internal systems have none. */
+  link?: ProjectLink;
+  /** Required in practice when there is no link: says plainly why, and what state it is in. */
+  availability?: string;
   cover: Shot;
   caseStudy: {
     overview: CaseSection;
@@ -39,11 +49,13 @@ export type Project = {
 };
 
 /**
- * Real, live client work only.
+ * Real work only: live client projects, plus systems Automa8 built for itself.
  *
- * Every feature below was checked against the live sites (September 2026), and the technology
- * list against each site's public HTML and JavaScript. No results, metrics or client quotes —
- * don't add anything a visitor can't verify by opening the link.
+ * Client features were checked against the live sites (September 2026) and the Google Play
+ * listing and app source (December 2026). The internal system was checked against its own code,
+ * docs and running dashboard. No results, metrics or client quotes. A project without a public
+ * link must say so in `availability`, and nothing may suggest the trading system is profitable:
+ * its own validation reports say it is not.
  */
 export const projects: Project[] = [
   {
@@ -56,8 +68,11 @@ export const projects: Project[] = [
     summary:
       "Collections, live gold rates, gold buying, custom orders and bridal consultations — with WhatsApp built into every step.",
     location: "Sarafa Market, Mandi Bahauddin, Pakistan",
-    url: "https://www.almadinajeweller.com/",
-    domain: "almadinajeweller.com",
+    link: {
+      kind: "website",
+      url: "https://www.almadinajeweller.com/",
+      label: "almadinajeweller.com",
+    },
     cover: {
       base: "/work/almadina",
       alt: "Al-Madina Jewellers homepage with gold bangles, a bridal necklace and the headline “Weighed Honestly, Made Beautifully”",
@@ -198,8 +213,11 @@ export const projects: Project[] = [
     summary:
       "A curated fashion store with filtering, cash on delivery and order tracking across Pakistan.",
     location: "Mandi Bahauddin, Pakistan",
-    url: "https://www.khawajacollection.com/",
-    domain: "khawajacollection.com",
+    link: {
+      kind: "website",
+      url: "https://www.khawajacollection.com/",
+      label: "khawajacollection.com",
+    },
     cover: {
       base: "/work/khawaja",
       alt: "Khawaja Collection homepage with a model in a cream embroidered suit and the headline “Quiet luxury, honestly priced”",
@@ -318,6 +336,284 @@ export const projects: Project[] = [
       ],
     },
   },
+  {
+    slug: "al-madina-app",
+    name: "Al Madina App",
+    shortCategory: "Mobile App · Jewellery",
+    category: "Mobile App · Android · Jewellery",
+    subtitle: "Android App for a Jewellery Business",
+    homeDescription:
+      "The shop’s daily gold rate, calculators and catalogue in an Android app that also works offline.",
+    summary:
+      "An Android app for Al-Madina Jewellers: the shop’s own daily gold rate, gold and zakat calculators, the catalogue, custom orders and a customer ledger, in English and Urdu.",
+    location: "Mandi Bahauddin, Pakistan",
+    link: {
+      kind: "google-play",
+      url: "https://play.google.com/store/apps/details?id=com.almadinajeweller.app",
+      label: "Google Play",
+    },
+    cover: {
+      base: "/work/almadina-app",
+      alt: "Three screens from the Al Madina app: the jewellery catalogue, today’s gold rate and the custom order form",
+      kind: "desktop",
+    },
+    caseStudy: {
+      overview: {
+        paragraphs: [
+          "The Al Madina app puts the jewellery shop’s daily gold rate, calculators and catalogue on its customers’ phones.",
+          "It is the companion to the Al-Madina Jewellers website and is published on Google Play as “Al Madina Gold Rate & Jewelry”.",
+        ],
+      },
+      challenge: {
+        paragraphs: [
+          "Gold prices change daily, so customers check the rate often: before a visit, before selling a piece, or when working out zakat. A website visit each time is slower than it needs to be, and mobile data is not always available.",
+          "The shop also sets its own local rate, which differs from the international price. The app had to show the shop’s figure clearly, with the time it was set.",
+        ],
+      },
+      approach: {
+        paragraphs: [
+          "The things people return for most are built into the app itself, so the rate board, calculators, catalogue and saved pieces still open without a connection.",
+          "Other pages come from the live website inside the same app, which keeps the shop’s content in one place instead of two.",
+        ],
+      },
+      design: {
+        paragraphs: [
+          "The app carries over the green, gold and cream identity of the website, with large figures and a simple tab bar for Home, Rates, Shop, Saved and Custom.",
+          "It works in English and Urdu, with light and dark modes.",
+        ],
+      },
+      features: [
+        {
+          title: "Today’s shop rate",
+          description:
+            "24K piece, 23.65K pathor, 22K and silver, per tola and per gram, with the time the shop set the rate. It can be shared as a picture.",
+        },
+        {
+          title: "World markets",
+          description:
+            "International gold and silver, the dollar index, crude oil and an economic calendar alongside the local rate.",
+        },
+        {
+          title: "Gold calculator",
+          description: "Enter a weight and purity to see an estimated value at the current rate.",
+        },
+        {
+          title: "Zakat calculator",
+          description:
+            "Adds up gold, silver, cash and savings, checks the total against the nisab and shares the result.",
+        },
+        {
+          title: "Catalogue and saved pieces",
+          description: "Browse by collection, search for a piece and save favourites for later.",
+        },
+        {
+          title: "Custom orders",
+          description: "Send the workshop a photo, a written description or a voice note.",
+        },
+        {
+          title: "Customer ledger",
+          description:
+            "Mera Hisaab lets customers sign in to see their balance with the shop in rupees, gold or silver, and share a statement.",
+        },
+        {
+          title: "Rate alerts",
+          description: "Push notifications for gold rate updates.",
+        },
+      ],
+      development: {
+        paragraphs: [
+          "The app is built with Capacitor, React and TypeScript, and shares its source with the website, so the rate board and calculators behave the same in both.",
+          "Supabase provides the data, and rates and saved pieces are stored on the phone for offline use.",
+        ],
+      },
+      technology: [
+        "Capacitor",
+        "Android",
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Supabase",
+        "Push notifications",
+      ],
+      gallery: [
+        {
+          base: "/work/al-madina-app/gold-rate",
+          caption: "Today’s gold rate",
+          alt: "App screen with the shop’s gold rate for the day per tola and per gram",
+          kind: "app",
+        },
+        {
+          base: "/work/al-madina-app/catalogue",
+          caption: "Catalogue",
+          alt: "App screen with the jewellery catalogue, search and collection filters",
+          kind: "app",
+        },
+        {
+          base: "/work/al-madina-app/calculator",
+          caption: "Gold calculator",
+          alt: "App screen with the gold value calculator",
+          kind: "app",
+        },
+        {
+          base: "/work/al-madina-app/zakat",
+          caption: "Zakat calculator",
+          alt: "App screen with a zakat calculation at the day’s gold rate",
+          kind: "app",
+        },
+        {
+          base: "/work/al-madina-app/custom-order",
+          caption: "Custom orders",
+          alt: "App screen for sending a custom order with a picture, description or voice note",
+          kind: "app",
+        },
+        {
+          base: "/work/al-madina-app/saved",
+          caption: "Saved pieces",
+          alt: "App screen with pieces the customer has saved",
+          kind: "app",
+        },
+        {
+          base: "/work/al-madina-app/world-markets",
+          caption: "World markets",
+          alt: "App screen with international gold and other market prices",
+          kind: "app",
+        },
+        {
+          base: "/work/al-madina-app/currencies",
+          caption: "Other currencies",
+          alt: "App screen with the gold rate in other currencies",
+          kind: "app",
+        },
+      ],
+    },
+  },
+  {
+    slug: "automa8-scalping-system",
+    name: "Automa8 Scalping System",
+    shortCategory: "Internal System · Trading Research",
+    category: "Internal System · Crypto and Forex · Trading Research",
+    subtitle: "Trading Research and Risk-Control System",
+    homeDescription:
+      "Our own system for scanning crypto and forex markets, testing strategies and controlling risk.",
+    summary:
+      "An internal Automa8 system that scans crypto and forex markets, tests trading ideas against real costs and blocks anything that breaks its risk rules.",
+    availability:
+      "This is an internal Automa8 system, so there is no public link. It is not a product, a signal service or financial advice. None of the strategies tested so far has passed our validation, and forward testing on paper continues.",
+    cover: {
+      base: "/work/scalping",
+      alt: "Coin overview in the scalping system: live prices, setup status, entry, stop and target levels, with a label saying the levels are research and not trade signals",
+      kind: "desktop",
+    },
+    caseStudy: {
+      overview: {
+        paragraphs: [
+          "The Automa8 Scalping System is our own research system for short-term crypto and forex trading.",
+          "It has two parts: a Python system for Binance USDT-M futures, and an Expert Advisor for forex and gold on MetaTrader 5. We built it for ourselves, and it is not offered as a service.",
+        ],
+      },
+      challenge: {
+        paragraphs: [
+          "Short-term strategies often look good on a chart and fail once fees, spread and slippage are counted. It is also easy to keep adjusting a strategy until old data looks right.",
+          "We wanted a system that makes both mistakes hard: one that tests ideas honestly and refuses to act when the evidence or the data is not good enough.",
+        ],
+      },
+      approach: {
+        paragraphs: [
+          "Each idea is written down with its pass or fail rules before it is tested, then checked with trading costs included and on data it has not seen. If it fails, it stays switched off.",
+          "Risk control is separate from the signals. However strong a setup looks, the risk engine can still refuse the order.",
+        ],
+      },
+      design: {
+        paragraphs: [
+          "The overview dashboard is view-only and leads with the most important fact: whether any strategy is currently allowed to trade, and why.",
+          "Every price, setup and test shows its status and age, so old data is easy to spot. The interface is written in Roman Urdu, the language we use day to day.",
+        ],
+      },
+      features: [
+        {
+          title: "Market scanner",
+          description:
+            "Scans Binance futures coins across several timeframes using trend, price location, momentum, order flow and funding.",
+        },
+        {
+          title: "Setup levels",
+          description:
+            "Shows entry, stop and target levels for each coin, with estimated liquidation zones built from public market data.",
+        },
+        {
+          title: "Strategy testing",
+          description:
+            "Backtests with fees and slippage, holdout and walk-forward checks, and forward tests on paper.",
+        },
+        {
+          title: "Independent risk engine",
+          description:
+            "Limits on daily and weekly loss, drawdown, open risk and leverage, plus a cooldown after losses and a kill switch.",
+        },
+        {
+          title: "Stops when unsure",
+          description:
+            "If account data is missing, old or unclear, the crypto system blocks new orders. Unvalidated strategies cannot place live orders.",
+        },
+        {
+          title: "News guard",
+          description:
+            "Blocks new crypto entries around major US releases such as CPI, NFP and FOMC.",
+        },
+        {
+          title: "Tamper-evident journal",
+          description:
+            "Records every signal, including the rejected ones, in a linked log that reveals later edits.",
+        },
+        {
+          title: "Forex Expert Advisor",
+          description:
+            "Tests each symbol with its spread before using it, applies daily limits and runs on demo accounts by default.",
+        },
+      ],
+      development: {
+        paragraphs: [
+          "The crypto side is written in Python with pandas and NumPy, with its own lightweight web dashboards and automated tests for the risk and trading logic. It never places an order by itself: a person has to confirm it, and the risk engine checks it twice.",
+          "The forex side is an MQL5 Expert Advisor for MetaTrader 5, with its own symbol selection, position sizing, and spread and session filters.",
+        ],
+      },
+      technology: [
+        "Python",
+        "pandas",
+        "NumPy",
+        "Binance Futures API",
+        "WebSocket",
+        "MQL5",
+        "MetaTrader 5",
+      ],
+      gallery: [
+        {
+          base: "/work/automa8-scalping-system/coin",
+          caption: "Single coin view with setup levels and estimated liquidation zones",
+          alt: "Bitcoin page in the scalping system with stop, entry and target levels on a vertical price scale",
+          kind: "desktop",
+        },
+        {
+          base: "/work/automa8-scalping-system/strategies",
+          caption: "Strategy status: all three are switched off until one passes validation",
+          alt: "Strategies page showing scalping, intraday and swing marked as disabled, with the missing evidence and risk limits for each",
+          kind: "desktop",
+        },
+        {
+          base: "/work/automa8-scalping-system/tests",
+          caption: "Test register with forward tests in progress and past results after fees",
+          alt: "Tests page with two forward paper tests in progress and a table of earlier tests marked as failed",
+          kind: "desktop",
+        },
+        {
+          base: "/work/automa8-scalping-system/market",
+          caption: "Market state with the source and age of every input",
+          alt: "Market page listing each data input with its status, value, source and age",
+          kind: "desktop",
+        },
+      ],
+    },
+  },
 ];
 
 export function getProject(slug: string) {
@@ -326,12 +622,12 @@ export function getProject(slug: string) {
 
 /** srcset helpers for the pre-sized screenshots in /public/work. */
 export function shotSources(shot: Shot) {
-  return shot.kind === "mobile"
+  return shot.kind !== "desktop"
     ? {
         src: `${shot.base}-390.jpg`,
         srcSet: `${shot.base}-390.jpg 390w, ${shot.base}-780.jpg 780w`,
         width: 390,
-        height: 844,
+        height: shot.kind === "app" ? 693 : 844,
       }
     : {
         src: `${shot.base}-800.jpg`,

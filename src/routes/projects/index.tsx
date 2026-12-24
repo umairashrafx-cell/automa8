@@ -13,7 +13,7 @@ export const Route = createFileRoute("/projects/")({
     pageHead({
       title: "Projects | Automa8",
       description:
-        "Selected projects by Automa8: Al-Madina Jewellers and Khawaja Collection — websites, digital experiences and business systems built for real businesses.",
+        "Selected projects by Automa8: the Al-Madina Jewellers website and Android app, the Khawaja Collection store and our own trading research system.",
       path: "/projects",
     }),
   component: ProjectsPage,
@@ -25,7 +25,7 @@ function ProjectsPage() {
       <PageIntro
         eyebrow="Projects"
         title="Selected Projects"
-        lead="Websites, digital experiences and business systems built for real businesses."
+        lead="Websites, apps and systems built for real businesses, and for our own use."
       />
 
       <section aria-label="All projects" className="container-page pb-24 lg:pb-[120px]">

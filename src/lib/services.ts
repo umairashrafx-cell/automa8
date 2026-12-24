@@ -130,7 +130,7 @@ export const services: Service[] = [
       "Test on devices",
       "Publish and improve",
     ],
-    relatedProjects: [],
+    relatedProjects: ["al-madina-app"],
   },
   {
     slug: "ai-business-systems",

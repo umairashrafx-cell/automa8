@@ -17,7 +17,7 @@ export function HomeProjects() {
             Selected Projects
           </h2>
           <p className="mt-5 text-base leading-[1.7] text-muted-foreground md:text-lg">
-            Digital experiences built for real businesses.
+            Websites, apps and systems built for real businesses, and for our own use.
           </p>
         </Reveal>
 

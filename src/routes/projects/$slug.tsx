@@ -5,7 +5,13 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { ProjectImage } from "@/components/ProjectImage";
 import { Reveal } from "@/components/Reveal";
 import { CtaSection } from "@/components/CtaSection";
-import { getProject, projects, type CaseSection, type Project } from "@/lib/projects";
+import {
+  getProject,
+  projects,
+  type CaseSection,
+  type Project,
+  type ProjectLink,
+} from "@/lib/projects";
 import { SITE_URL, pageHead } from "@/lib/site";
 
 export const Route = createFileRoute("/projects/$slug")({
@@ -28,6 +34,24 @@ export const Route = createFileRoute("/projects/$slug")({
   component: CaseStudyPage,
 });
 
+const LINK_COPY: Record<
+  ProjectLink["kind"],
+  { fact: string; title: string; button: string; text: (name: string, label: string) => string }
+> = {
+  website: {
+    fact: "Live website",
+    title: "Live Website",
+    button: "Visit Live Website",
+    text: (name, label) => `${name} is live. Explore the real site at ${label}.`,
+  },
+  "google-play": {
+    fact: "Get the app",
+    title: "Get the App",
+    button: "Get it on Google Play",
+    text: (name) => `The ${name} is live on Google Play for Android phones.`,
+  },
+};
+
 function CaseStudyPage() {
   const { slug } = Route.useLoaderData();
   const project = getProject(slug)!;
@@ -35,6 +59,7 @@ function CaseStudyPage() {
   const index = projects.findIndex((p) => p.slug === slug);
   const next = projects[(index + 1) % projects.length]!;
   const desktopShots = cs.gallery.filter((s) => s.kind === "desktop");
+  const appShots = cs.gallery.filter((s) => s.kind === "app");
   const mobileShots = cs.gallery.filter((s) => s.kind === "mobile");
 
   return (
@@ -74,22 +99,26 @@ function CaseStudyPage() {
               style={{ animationDelay: "180ms" }}
             >
               <Fact label="Category">{project.category}</Fact>
-              <Fact label="Location">{project.location}</Fact>
-              <Fact label="Live website">
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1 font-medium text-foreground transition-colors duration-200 hover:text-brand"
-                >
-                  {project.domain}
-                  <ArrowUpRight
-                    className="h-4 w-4 text-brand transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </Fact>
+              {project.location && <Fact label="Location">{project.location}</Fact>}
+              {project.link ? (
+                <Fact label={LINK_COPY[project.link.kind].fact}>
+                  <a
+                    href={project.link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1 font-medium text-foreground transition-colors duration-200 hover:text-brand"
+                  >
+                    {project.link.label}
+                    <ArrowUpRight
+                      className="h-4 w-4 text-brand transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </Fact>
+              ) : (
+                <Fact label="Availability">Internal use, no public link</Fact>
+              )}
             </dl>
           </div>
         </header>
@@ -153,38 +182,63 @@ function CaseStudyPage() {
             </ul>
           </CaseRow>
           <CaseRow n={8} title="Project Gallery" wide>
-            <div className="grid gap-6 md:grid-cols-2 md:gap-8">
-              {desktopShots.map((shot) => (
-                <figure key={shot.base}>
-                  <ProjectImage
-                    shot={shot}
-                    sizes="(min-width: 1280px) 580px, (min-width: 768px) 46vw, 94vw"
-                  />
-                  <figcaption className="mt-3 text-[13px] leading-snug text-muted-foreground">
-                    {shot.caption}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            {appShots.length > 0 && (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-4">
+                {appShots.map((shot) => (
+                  <figure key={shot.base}>
+                    <ProjectImage
+                      shot={shot}
+                      sizes="(min-width: 1280px) 200px, (min-width: 768px) 22vw, 45vw"
+                    />
+                    <figcaption className="mt-3 text-[13px] leading-snug text-muted-foreground">
+                      {shot.caption}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+            {desktopShots.length > 0 && (
+              <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+                {desktopShots.map((shot) => (
+                  <figure key={shot.base}>
+                    <ProjectImage
+                      shot={shot}
+                      sizes="(min-width: 1280px) 580px, (min-width: 768px) 46vw, 94vw"
+                    />
+                    <figcaption className="mt-3 text-[13px] leading-snug text-muted-foreground">
+                      {shot.caption}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
           </CaseRow>
-          <CaseRow n={9} title="Live Website" last>
-            <p className="max-w-xl text-base leading-[1.7] text-muted-foreground md:text-lg">
-              {project.name} is live. Explore the real site at {project.domain}.
-            </p>
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary group mt-8"
-            >
-              Visit Live Website
-              <ArrowUpRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                aria-hidden
-              />
-              <span className="sr-only">(opens {project.domain} in a new tab)</span>
-            </a>
-          </CaseRow>
+          {project.link ? (
+            <CaseRow n={9} title={LINK_COPY[project.link.kind].title} last>
+              <p className="max-w-xl text-base leading-[1.7] text-muted-foreground md:text-lg">
+                {LINK_COPY[project.link.kind].text(project.name, project.link.label)}
+              </p>
+              <a
+                href={project.link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary group mt-8"
+              >
+                {LINK_COPY[project.link.kind].button}
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+                <span className="sr-only">(opens {project.link.label} in a new tab)</span>
+              </a>
+            </CaseRow>
+          ) : (
+            <CaseRow n={9} title="Current Status" last>
+              <p className="max-w-xl text-base leading-[1.7] text-muted-foreground md:text-lg">
+                {project.availability}
+              </p>
+            </CaseRow>
+          )}
         </div>
       </article>
 
