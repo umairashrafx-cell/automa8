@@ -1,7 +1,7 @@
 import { shotSources, type Shot } from "@/lib/projects";
 
 /**
- * A real screenshot of client work: thin border, 18px radius, soft shadow.
+ * A real screenshot of our work: thin border, 18px radius, soft shadow.
  * Pass `hover` when the image sits inside a `group` link so it scales slightly on hover.
  */
 export function ProjectImage({
