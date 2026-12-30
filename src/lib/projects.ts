@@ -60,9 +60,9 @@ export const projects: Project[] = [
   {
     slug: "al-madina-jewellers",
     name: "Al-Madina Jewellers",
-    shortCategory: "E-commerce · Jewellery",
-    category: "E-commerce · Jewellery · Business Platform",
-    subtitle: "Digital Commerce Platform for a Jewellery Business",
+    shortCategory: "Jewellery e-commerce",
+    category: "E-commerce, jewellery and business platform",
+    subtitle: "Digital commerce platform for a jewellery business",
     homeDescription: "A complete digital platform for a modern jewellery business.",
     summary:
       "Collections, live gold rates, gold buying, custom orders and bridal consultations — with WhatsApp built into every step.",
@@ -205,9 +205,9 @@ export const projects: Project[] = [
   {
     slug: "khawaja-collection",
     name: "Khawaja Collection",
-    shortCategory: "Fashion · E-commerce",
-    category: "Fashion · E-commerce · Digital Experience",
-    subtitle: "Premium Fashion E-commerce Experience",
+    shortCategory: "Fashion e-commerce",
+    category: "Fashion, e-commerce and digital experience",
+    subtitle: "Premium fashion e-commerce experience",
     homeDescription: "A premium digital shopping experience for a fashion brand.",
     summary:
       "A curated fashion store with filtering, cash on delivery and order tracking across Pakistan.",
@@ -338,9 +338,9 @@ export const projects: Project[] = [
   {
     slug: "al-madina-app",
     name: "Al Madina App",
-    shortCategory: "Mobile App · Jewellery",
-    category: "Mobile App · Android · Jewellery",
-    subtitle: "Android App for a Jewellery Business",
+    shortCategory: "Android app",
+    category: "Android app for a jewellery business",
+    subtitle: "Android app for a jewellery business",
     homeDescription:
       "The shop’s daily gold rate, calculators and catalogue in an Android app that also works offline.",
     summary:
@@ -489,9 +489,9 @@ export const projects: Project[] = [
   {
     slug: "automa8-scalping-system",
     name: "Automa8 Scalping System",
-    shortCategory: "Internal System · Trading Research",
-    category: "Internal System · Crypto and Forex · Trading Research",
-    subtitle: "Trading Research and Risk-Control System",
+    shortCategory: "Internal research system",
+    category: "Internal system for crypto and forex research",
+    subtitle: "Trading research and risk-control system",
     homeDescription:
       "Our own system for scanning crypto and forex markets, testing strategies and controlling risk.",
     summary:

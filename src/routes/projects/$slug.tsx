@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ProjectImage } from "@/components/ProjectImage";
-import { Reveal } from "@/components/Reveal";
 import { CtaSection } from "@/components/CtaSection";
 import {
   getProject,
@@ -11,6 +10,7 @@ import {
   type CaseSection,
   type Project,
   type ProjectLink,
+  type Shot,
 } from "@/lib/projects";
 import { SITE_URL, pageHead } from "@/lib/site";
 
@@ -40,13 +40,13 @@ const LINK_COPY: Record<
 > = {
   website: {
     fact: "Live website",
-    title: "Live Website",
-    button: "Visit Live Website",
+    title: "See it live",
+    button: "Visit the website",
     text: (name, label) => `${name} is live. Explore the real site at ${label}.`,
   },
   "google-play": {
     fact: "Get the app",
-    title: "Get the App",
+    title: "Get the app",
     button: "Get it on Google Play",
     text: (name) => `The ${name} is live on Google Play for Android phones.`,
   },
@@ -58,47 +58,54 @@ function CaseStudyPage() {
   const cs = project.caseStudy;
   const index = projects.findIndex((p) => p.slug === slug);
   const next = projects[(index + 1) % projects.length]!;
-  const desktopShots = cs.gallery.filter((s) => s.kind === "desktop");
+  const [leadShot, ...desktopShots] = cs.gallery.filter((s) => s.kind === "desktop");
   const appShots = cs.gallery.filter((s) => s.kind === "app");
   const mobileShots = cs.gallery.filter((s) => s.kind === "mobile");
 
   return (
     <SiteLayout>
       <article>
-        {/* Header */}
-        <header className="container-page pb-12 pt-10 md:pb-16 md:pt-14 lg:pt-20">
+        <header className="container-page pb-10 pt-6 md:pb-14 md:pt-10">
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-200 hover:text-brand"
+            className="type-small inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors duration-200 hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden /> All projects
           </Link>
-
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
-            <div>
-              <p className="eyebrow animate-rise flex items-center gap-2.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-copper" aria-hidden />
-                Case study {String(index + 1).padStart(2, "0")}
-              </p>
-              <h1
-                className="animate-rise mt-6 text-[40px] leading-[1.04] tracking-[-0.035em] text-foreground min-[420px]:text-[44px] sm:text-[52px] md:text-[60px] xl:text-[76px]"
-                style={{ animationDelay: "60ms" }}
-              >
-                {project.name}
-              </h1>
-              <p
-                className="animate-rise mt-5 text-lg leading-snug text-muted-foreground md:text-xl"
-                style={{ animationDelay: "120ms" }}
-              >
-                {project.subtitle}
-              </p>
-            </div>
-
-            <dl
-              className="animate-rise grid grid-cols-1 gap-5 border-t border-border pt-6 text-[15px] sm:grid-cols-2 lg:grid-cols-1"
-              style={{ animationDelay: "180ms" }}
+          <div className="mt-6 grid gap-x-16 gap-y-5 md:mt-10 lg:grid-cols-[1.6fr_1fr] lg:items-end">
+            <h1 className="type-display animate-rise">{project.name}</h1>
+            <p
+              className="type-lead animate-rise text-muted-foreground lg:pb-2"
+              style={{ animationDelay: "90ms" }}
             >
-              <Fact label="Category">{project.category}</Fact>
+              {project.subtitle}
+            </p>
+          </div>
+        </header>
+
+        <div className="container-page">
+          <ProjectImage
+            shot={project.cover}
+            priority
+            morph={`project-${project.slug}`}
+            sizes="(min-width: 1360px) 1250px, 94vw"
+          />
+        </div>
+
+        <div className="container-page">
+          {/* Overview, with the facts beside it */}
+          <section
+            aria-labelledby="overview"
+            className="grid gap-x-16 gap-y-12 pb-20 pt-14 md:pb-28 md:pt-20 lg:grid-cols-[1.6fr_1fr]"
+          >
+            <div>
+              <h2 id="overview" className="sr-only">
+                Overview
+              </h2>
+              <Paragraphs section={cs.overview} lead />
+            </div>
+            <dl className="type-small grid content-start gap-6 sm:grid-cols-3 lg:grid-cols-1 lg:pt-1.5">
+              <Fact label="Type">{project.category}</Fact>
               {project.location && <Fact label="Location">{project.location}</Fact>}
               {project.link ? (
                 <Fact label={LINK_COPY[project.link.kind].fact}>
@@ -106,139 +113,151 @@ function CaseStudyPage() {
                     href={project.link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1 font-medium text-foreground transition-colors duration-200 hover:text-brand"
+                    className="link-inline"
                   >
                     {project.link.label}
-                    <ArrowUpRight
-                      className="h-4 w-4 text-brand transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
-                    <span className="sr-only">(opens in a new tab)</span>
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 </Fact>
               ) : (
                 <Fact label="Availability">Internal use, no public link</Fact>
               )}
             </dl>
+          </section>
+
+          <div className="grid gap-x-16 gap-y-14 border-t border-border pb-20 pt-14 md:grid-cols-2 md:pb-28 md:pt-20">
+            <TextBlock id="challenge" title="The challenge" section={cs.challenge} />
+            <TextBlock id="approach" title="The approach" section={cs.approach} />
           </div>
-        </header>
 
-        <div className="container-page">
-          <ProjectImage shot={project.cover} priority sizes="(min-width: 1280px) 1184px, 94vw" />
-        </div>
+          {leadShot && <Captioned shot={leadShot} sizes="(min-width: 1360px) 1250px, 94vw" />}
 
-        {/* Sections */}
-        <div className="container-page section-y">
-          <CaseRow n={1} title="Overview">
-            <Paragraphs section={cs.overview} lead />
-          </CaseRow>
-          <CaseRow n={2} title="The Challenge">
-            <Paragraphs section={cs.challenge} />
-          </CaseRow>
-          <CaseRow n={3} title="The Approach">
-            <Paragraphs section={cs.approach} />
-          </CaseRow>
-          <CaseRow n={4} title="UX & Design">
-            <Paragraphs section={cs.design} />
+          {appShots.length > 0 && (
+            // On a phone the screens sit in a row to swipe through, like the store listing.
+            <ul
+              aria-label="App screens"
+              tabIndex={0}
+              className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto rounded-md px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-x-6 sm:gap-y-10 sm:overflow-visible sm:px-0 sm:pb-0"
+            >
+              {appShots.map((shot) => (
+                <li key={shot.base} className="w-[62vw] shrink-0 snap-start sm:w-auto">
+                  <Captioned
+                    shot={shot}
+                    sizes="(min-width: 1360px) 290px, (min-width: 640px) 22vw, 62vw"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <section
+            aria-labelledby="design"
+            className={`grid gap-x-16 gap-y-10 py-20 md:py-28 ${
+              mobileShots.length > 0 ? "lg:grid-cols-2 lg:items-center" : "lg:grid-cols-[1fr_1.6fr]"
+            }`}
+          >
+            <div className={mobileShots.length > 0 ? "" : "lg:contents"}>
+              <h2 id="design" className="type-heading">
+                Design
+              </h2>
+              <Paragraphs
+                section={cs.design}
+                className={mobileShots.length > 0 ? "mt-6" : "mt-6 lg:mt-0"}
+              />
+            </div>
             {mobileShots.length > 0 && (
-              <div className="mt-10 grid max-w-xl grid-cols-2 gap-4 sm:gap-6">
-                {mobileShots.map((shot) => (
+              <div className="grid max-w-lg grid-cols-2 items-start gap-5 sm:gap-8 lg:justify-self-end">
+                {mobileShots.map((shot, i) => (
                   <ProjectImage
                     key={shot.base}
                     shot={shot}
-                    sizes="(min-width: 640px) 280px, 45vw"
+                    sizes="(min-width: 640px) 240px, 44vw"
+                    className={i % 2 === 1 ? "mt-12 sm:mt-20" : ""}
                   />
                 ))}
               </div>
             )}
-          </CaseRow>
-          <CaseRow n={5} title="Key Features">
-            <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-              {cs.features.map((f) => (
-                <li key={f.title} className="border-t border-border pt-5">
-                  <h3 className="text-lg leading-snug tracking-[-0.01em] text-foreground">
-                    {f.title}
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-[1.7] text-muted-foreground">
-                    {f.description}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </CaseRow>
-          <CaseRow n={6} title="Development">
-            <Paragraphs section={cs.development} />
-          </CaseRow>
-          <CaseRow n={7} title="Technology">
-            <ul className="flex flex-wrap gap-2" aria-label={`${project.name} technology`}>
-              {cs.technology.map((t) => (
-                <li
-                  key={t}
-                  className="rounded-[10px] border border-border bg-card px-4 py-2 text-[15px] text-foreground"
-                >
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </CaseRow>
-          <CaseRow n={8} title="Project Gallery" wide>
-            {appShots.length > 0 && (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-4">
-                {appShots.map((shot) => (
-                  <figure key={shot.base}>
-                    <ProjectImage
-                      shot={shot}
-                      sizes="(min-width: 1280px) 200px, (min-width: 768px) 22vw, 45vw"
-                    />
-                    <figcaption className="mt-3 text-[13px] leading-snug text-muted-foreground">
-                      {shot.caption}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-            {desktopShots.length > 0 && (
-              <div className="grid gap-6 md:grid-cols-2 md:gap-8">
-                {desktopShots.map((shot) => (
-                  <figure key={shot.base}>
-                    <ProjectImage
-                      shot={shot}
-                      sizes="(min-width: 1280px) 580px, (min-width: 768px) 46vw, 94vw"
-                    />
-                    <figcaption className="mt-3 text-[13px] leading-snug text-muted-foreground">
-                      {shot.caption}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-          </CaseRow>
-          {project.link ? (
-            <CaseRow n={9} title={LINK_COPY[project.link.kind].title} last>
-              <p className="max-w-xl text-base leading-[1.7] text-muted-foreground md:text-lg">
-                {LINK_COPY[project.link.kind].text(project.name, project.link.label)}
-              </p>
-              <a
-                href={project.link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary group mt-8"
-              >
-                {LINK_COPY[project.link.kind].button}
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  aria-hidden
-                />
-                <span className="sr-only">(opens {project.link.label} in a new tab)</span>
-              </a>
-            </CaseRow>
-          ) : (
-            <CaseRow n={9} title="Current Status" last>
-              <p className="max-w-xl text-base leading-[1.7] text-muted-foreground md:text-lg">
-                {project.availability}
-              </p>
-            </CaseRow>
+          </section>
+
+          {desktopShots.length > 0 && (
+            <div className="grid gap-x-10 gap-y-12 pb-20 md:grid-cols-2 md:pb-28">
+              {desktopShots.map((shot, i) => {
+                const wide = desktopShots.length % 2 === 1 && i === desktopShots.length - 1;
+                return (
+                  <Captioned
+                    key={shot.base}
+                    shot={shot}
+                    className={wide ? "md:col-span-2" : ""}
+                    sizes={
+                      wide ? "(min-width: 1360px) 1250px, 94vw" : "(min-width: 768px) 46vw, 94vw"
+                    }
+                  />
+                );
+              })}
+            </div>
           )}
+
+          <section
+            aria-labelledby="features"
+            className="grid gap-x-16 gap-y-12 border-t border-border py-14 md:py-20 lg:grid-cols-[1fr_1.6fr]"
+          >
+            <h2 id="features" className="type-heading">
+              What it does
+            </h2>
+            <ul className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
+              {cs.features.map((f) => (
+                <li key={f.title}>
+                  <h3 className="type-subheading">{f.title}</h3>
+                  <p className="type-small mt-1.5 text-muted-foreground">{f.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section
+            aria-labelledby="development"
+            className="grid gap-x-16 gap-y-8 border-t border-border py-14 md:py-20 lg:grid-cols-[1fr_1.6fr]"
+          >
+            <h2 id="development" className="type-heading">
+              How it was built
+            </h2>
+            <div className="max-w-2xl">
+              <Paragraphs section={cs.development} />
+              <h3 className="type-small mt-10 font-medium">Technology</h3>
+              <ul className="type-small mt-2 flex flex-wrap gap-x-6 gap-y-1 text-muted-foreground">
+                {cs.technology.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="see-it"
+            className="grid gap-x-16 gap-y-8 border-t border-border py-14 md:py-20 lg:grid-cols-[1fr_1.6fr]"
+          >
+            <h2 id="see-it" className="type-heading">
+              {project.link ? LINK_COPY[project.link.kind].title : "Current status"}
+            </h2>
+            <div className="max-w-2xl">
+              <p className="text-muted-foreground">
+                {project.link
+                  ? LINK_COPY[project.link.kind].text(project.name, project.link.label)
+                  : project.availability}
+              </p>
+              {project.link && (
+                <a
+                  href={project.link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary mt-8"
+                >
+                  {LINK_COPY[project.link.kind].button}
+                  <span className="sr-only">(opens {project.link.label} in a new tab)</span>
+                </a>
+              )}
+            </div>
+          </section>
         </div>
       </article>
 
@@ -251,60 +270,55 @@ function CaseStudyPage() {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[13px] text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-foreground">{children}</dd>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }
 
-function CaseRow({
-  n,
-  title,
-  children,
-  wide,
-  last,
-}: {
-  n: number;
-  title: string;
-  children: ReactNode;
-  wide?: boolean;
-  last?: boolean;
-}) {
-  const id = title.toLowerCase().replace(/[^a-z]+/g, "-");
+function TextBlock({ id, title, section }: { id: string; title: string; section: CaseSection }) {
   return (
-    <Reveal>
-      <section
-        aria-labelledby={id}
-        className={`grid gap-6 border-t border-border py-12 md:py-16 lg:grid-cols-[260px_1fr] lg:gap-16 ${
-          last ? "border-b" : ""
-        }`}
-      >
-        <div>
-          <span className="block text-sm tabular-nums text-faint" aria-hidden>
-            {String(n).padStart(2, "0")}
-          </span>
-          <h2 id={id} className="mt-2 text-2xl leading-tight tracking-[-0.025em] text-foreground">
-            {title}
-          </h2>
-        </div>
-        <div className={wide ? "" : "max-w-2xl"}>{children}</div>
-      </section>
-    </Reveal>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="type-heading">
+        {title}
+      </h2>
+      <Paragraphs section={section} className="mt-6" />
+    </section>
   );
 }
 
-function Paragraphs({ section, lead }: { section: CaseSection; lead?: boolean }) {
+function Captioned({
+  shot,
+  sizes,
+  className = "",
+}: {
+  shot: Shot;
+  sizes: string;
+  className?: string;
+}) {
   return (
-    <div className="space-y-5">
+    <figure className={className}>
+      <ProjectImage shot={shot} sizes={sizes} />
+      <figcaption className="mt-3 text-sm leading-snug text-muted-foreground">
+        {shot.caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+function Paragraphs({
+  section,
+  lead,
+  className = "",
+}: {
+  section: CaseSection;
+  lead?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`max-w-2xl space-y-5 ${className}`}>
       {section.paragraphs.map((p, i) => (
-        <p
-          key={i}
-          className={
-            lead && i === 0
-              ? "text-xl leading-[1.55] text-foreground md:text-2xl"
-              : "text-base leading-[1.75] text-muted-foreground md:text-lg"
-          }
-        >
+        <p key={i} className={lead && i === 0 ? "type-heading" : "text-muted-foreground"}>
           {p}
         </p>
       ))}
@@ -318,23 +332,19 @@ function NextProject({ project }: { project: Project }) {
       <Link
         to="/projects/$slug"
         params={{ slug: project.slug }}
-        className="group container-page grid items-center gap-8 py-16 md:grid-cols-[1fr_1.2fr] md:py-20 lg:py-24"
+        className="group container-page grid items-center gap-x-16 gap-y-8 py-16 md:grid-cols-[1fr_1.4fr] md:py-24"
       >
         <div>
-          <p className="eyebrow">Next project</p>
-          <p className="mt-4 text-3xl leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
-            {project.name}
+          <p className="text-muted-foreground">Next project</p>
+          <p className="type-title mt-3">
+            <span className="link-line">{project.name}</span>
           </p>
-          <p className="mt-2 text-[15px] text-muted-foreground">{project.category}</p>
-          <span className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium text-foreground transition-colors duration-200 group-hover:text-brand">
-            View Case Study
-            <ArrowRight
-              className="h-4 w-4 text-brand transition-transform duration-200 group-hover:translate-x-0.5"
-              aria-hidden
-            />
-          </span>
         </div>
-        <ProjectImage shot={project.cover} hover sizes="(min-width: 768px) 55vw, 94vw" />
+        <ProjectImage
+          shot={project.cover}
+          morph={`project-${project.slug}`}
+          sizes="(min-width: 768px) 55vw, 94vw"
+        />
       </Link>
     </section>
   );

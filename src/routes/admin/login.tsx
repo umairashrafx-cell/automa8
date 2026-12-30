@@ -31,15 +31,15 @@ function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm py-12">
-      <h1 className="text-2xl tracking-[-0.02em]">Sign in</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+    <div className="mx-auto max-w-sm py-12 md:py-24">
+      <h1 className="type-title">Sign in</h1>
+      <p className="mt-4 text-muted-foreground">
         The proposal builder is private. Enter the admin password to continue.
       </p>
 
-      <form onSubmit={onSubmit} className="mt-7 space-y-4">
+      <form onSubmit={onSubmit} className="mt-9 space-y-6">
         <div className="space-y-2">
-          <label htmlFor="password" className="block text-sm font-medium">
+          <label htmlFor="password" className="block font-medium">
             Password
           </label>
           <input
@@ -49,12 +49,14 @@ function LoginPage() {
             autoComplete="current-password"
             autoFocus
             required
-            className="h-12 w-full rounded-[10px] border border-input bg-card px-3.5 text-[15px] outline-none transition-colors focus:border-brand"
+            aria-invalid={state === "error" || undefined}
+            aria-describedby={state === "error" ? "password-error" : undefined}
+            className="field"
           />
         </div>
 
         {state === "error" && (
-          <p role="alert" className="text-sm text-destructive">
+          <p id="password-error" role="alert" className="type-small text-destructive">
             {message}
           </p>
         )}
@@ -63,7 +65,7 @@ function LoginPage() {
           {state === "sending" ? (
             <>
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              Checking…
+              Signing in
             </>
           ) : (
             "Sign in"

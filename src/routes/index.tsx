@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Hero } from "@/components/Hero";
-import { HomeProjects } from "@/components/HomeProjects";
+import { WorkIndex } from "@/components/WorkIndex";
+import { HomeServices } from "@/components/HomeServices";
 import { CtaSection } from "@/components/CtaSection";
 import { SITE_URL, contact, pageHead } from "@/lib/site";
 import { projects } from "@/lib/projects";
@@ -43,7 +44,8 @@ function Home() {
   return (
     <SiteLayout>
       <Hero />
-      <HomeProjects />
+      <WorkIndex />
+      <HomeServices />
       <CtaSection />
     </SiteLayout>
   );

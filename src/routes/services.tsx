@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { PageIntro } from "@/components/PageIntro";
-import { Reveal } from "@/components/Reveal";
 import { CtaSection } from "@/components/CtaSection";
 import { services, type Service } from "@/lib/services";
 import { getProject } from "@/lib/projects";
@@ -21,164 +20,129 @@ export const Route = createFileRoute("/services")({
 });
 
 function ServicesPage() {
+  const hash = useLocation({ select: (l) => l.hash });
+
   return (
     <SiteLayout>
       <PageIntro
-        eyebrow="Services"
-        title="What we build."
-        lead="Five ways we help businesses sell, operate and serve customers better — built around real workflows, not tool lists."
-      >
-        <nav aria-label="Services on this page">
-          <ul className="flex flex-wrap gap-2">
-            {services.map((s, i) => (
-              <li key={s.slug}>
-                <a
-                  href={`#${s.slug}`}
-                  className="inline-flex items-center gap-2 rounded-[10px] border border-border bg-card px-4 py-2 text-sm text-foreground transition-colors duration-200 hover:border-brand hover:text-brand"
-                >
-                  <span className="tabular-nums text-faint" aria-hidden>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {s.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageIntro>
-
-      <div className="container-page pb-24 lg:pb-[120px]">
+        title="What we build"
+        lead="Five ways we help businesses sell, operate and serve customers better, built around real workflows rather than tool lists."
+      />
+      <div className="container-page pb-24 lg:pb-36">
         {services.map((s, i) => (
-          <ServiceBlock key={s.slug} service={s} index={i} />
+          <ServiceRow key={s.slug} service={s} first={i === 0} target={hash === s.slug} />
         ))}
       </div>
-
       <CtaSection />
     </SiteLayout>
   );
 }
 
-function ServiceBlock({ service: s, index }: { service: Service; index: number }) {
+/** One service. Closed, it is a name and a sentence; open, it is everything about it. */
+function ServiceRow({
+  service: s,
+  first,
+  target,
+}: {
+  service: Service;
+  first: boolean;
+  target: boolean;
+}) {
+  const [open, setOpen] = useState(first);
   const related = s.relatedProjects.map(getProject).filter((p) => p !== undefined);
 
+  // A link to /services#mobile-apps arrives with that service already open.
+  useEffect(() => {
+    if (target) setOpen(true);
+  }, [target]);
+
   return (
-    <Reveal>
-      <section
-        id={s.slug}
-        aria-labelledby={`${s.slug}-title`}
-        className="scroll-mt-24 border-t border-border py-16 md:py-20 lg:py-24"
-      >
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
-          <div>
-            <span className="block text-sm tabular-nums text-faint" aria-hidden>
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <h2
-              id={`${s.slug}-title`}
-              className="mt-3 text-[32px] leading-[1.08] text-foreground sm:text-4xl lg:text-[44px]"
-            >
-              {s.title}
-            </h2>
-            <p className="mt-4 text-base leading-[1.7] text-muted-foreground md:text-lg">
-              {s.summary}
-            </p>
-            <Link to="/contact" className="btn btn-secondary group mt-8 hidden lg:inline-flex">
-              Discuss this service
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </Link>
+    <details
+      id={s.slug}
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className="disclosure group border-t border-border last:border-b"
+    >
+      <summary className="grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-3 rounded-md py-8 md:py-10 lg:grid-cols-[1fr_1.35fr_auto] lg:items-center lg:gap-x-16">
+        <h2 className="type-title">{s.title}</h2>
+        <p className="col-start-1 max-w-xl text-muted-foreground lg:col-start-2">{s.summary}</p>
+        <span className="col-start-2 row-start-1 grid h-11 w-11 place-items-center lg:col-start-3">
+          <Plus
+            className="h-7 w-7 transition-transform duration-300 ease-flow group-open:rotate-45"
+            strokeWidth={1.25}
+            aria-hidden
+          />
+        </span>
+      </summary>
+
+      <div className="grid gap-x-16 gap-y-12 pb-16 pt-2 md:pb-24 lg:grid-cols-[1fr_1.35fr_2.75rem]">
+        <div className="lg:col-start-1">
+          <h3 className="type-subheading">How it usually goes</h3>
+          <ol className="mt-5">
+            {s.workflow.map((step, i) => (
+              <li key={step} className="relative flex gap-4 pb-5 last:pb-0">
+                {/* A real sequence, so it is numbered and joined up. */}
+                {i < s.workflow.length - 1 && (
+                  <span
+                    className="absolute bottom-0 left-[13px] top-7 w-px bg-border-strong"
+                    aria-hidden
+                  />
+                )}
+                <span
+                  className="grid h-[27px] w-[27px] shrink-0 place-items-center rounded-full border border-border-strong bg-card text-[13px] tabular-nums text-muted-foreground"
+                  aria-hidden
+                >
+                  {i + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+          <Link to="/contact" className="btn btn-secondary mt-10">
+            Discuss {s.title.startsWith("AI") ? s.title : s.title.toLowerCase()}
+          </Link>
+        </div>
+
+        <div className="order-first lg:order-none lg:col-start-2">
+          <p className="type-lead">{s.what}</p>
+          <p className="mt-5 text-muted-foreground">{s.whoFor}</p>
+          <div className="mt-10 grid gap-10 sm:grid-cols-2">
+            <List title="Problems it solves" items={s.problems} />
+            <List title="What’s included" items={s.included} />
           </div>
-
-          <div className="space-y-10">
-            <Detail title="What it is">
-              <p>{s.what}</p>
-            </Detail>
-            <Detail title="Who it’s for">
-              <p>{s.whoFor}</p>
-            </Detail>
-
-            <div className="grid gap-10 sm:grid-cols-2">
-              <Detail title="Problems it solves">
-                <List items={s.problems} />
-              </Detail>
-              <Detail title="What’s included">
-                <List items={s.included} />
-              </Detail>
-            </div>
-
-            <Detail title="Typical workflow">
-              <ol className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border xl:grid-cols-5">
-                {s.workflow.map((step, i) => (
-                  <li key={step} className="bg-card px-4 py-4">
-                    <span className="block text-xs tabular-nums text-faint" aria-hidden>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="mt-1 block text-[15px] leading-snug text-foreground">
-                      {step}
-                    </span>
+          {related.length > 0 && (
+            <div className="mt-10">
+              <h3 className="type-subheading">See it in our work</h3>
+              <ul className="mt-2 flex flex-wrap gap-x-8">
+                {related.map((p) => (
+                  <li key={p.slug}>
+                    <Link
+                      to="/projects/$slug"
+                      params={{ slug: p.slug }}
+                      className="link-inline inline-flex min-h-11 items-center"
+                    >
+                      {p.name}
+                    </Link>
                   </li>
                 ))}
-              </ol>
-            </Detail>
-
-            {related.length > 0 && (
-              <Detail title="Relevant projects">
-                <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                  {related.map((p) => (
-                    <li key={p.slug}>
-                      <Link
-                        to="/projects/$slug"
-                        params={{ slug: p.slug }}
-                        className="group inline-flex items-center gap-1 font-medium text-foreground transition-colors duration-200 hover:text-brand"
-                      >
-                        {p.name}
-                        <ArrowUpRight
-                          className="h-4 w-4 text-brand transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                          aria-hidden
-                        />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Detail>
-            )}
-
-            <Link to="/contact" className="btn btn-primary group lg:hidden">
-              Discuss this service
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </Link>
-          </div>
+              </ul>
+            </div>
+          )}
         </div>
-      </section>
-    </Reveal>
+      </div>
+    </details>
   );
 }
 
-function Detail({ title, children }: { title: string; children: ReactNode }) {
+function List({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <h3 className="text-sm font-medium uppercase tracking-[0.14em] text-muted-foreground">
-        {title}
-      </h3>
-      <div className="mt-3 text-base leading-[1.7] text-foreground md:text-[17px]">{children}</div>
+      <h3 className="type-subheading">{title}</h3>
+      <ul className="type-small mt-4 space-y-2.5 text-muted-foreground">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
     </div>
-  );
-}
-
-function List({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-2.5">
-      {items.map((item) => (
-        <li key={item} className="flex gap-3">
-          <span className="mt-[11px] h-1 w-1 shrink-0 rounded-full bg-signal" aria-hidden />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

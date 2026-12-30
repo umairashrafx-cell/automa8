@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ContactForm } from "@/components/ContactForm";
 import { contact, pageHead, whatsappLink } from "@/lib/site";
@@ -39,27 +38,19 @@ const channels = [
 function ContactPage() {
   return (
     <SiteLayout>
-      <div className="container-page grid gap-14 pb-24 pt-14 md:pt-20 lg:grid-cols-[1fr_1.15fr] lg:gap-20 lg:pb-[120px] lg:pt-28">
-        <div>
-          <p className="eyebrow animate-rise flex items-center gap-2.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-copper" aria-hidden />
-            Contact
-          </p>
-          <h1
-            className="animate-rise mt-6 text-[40px] leading-[1.04] tracking-[-0.035em] text-foreground min-[420px]:text-[44px] sm:text-[52px] md:text-[60px] lg:text-[56px] xl:text-[68px]"
-            style={{ animationDelay: "60ms" }}
-          >
-            Let’s build something useful.
-          </h1>
+      <div className="container-page grid gap-x-12 gap-y-14 pb-24 pt-14 md:pt-24 lg:grid-cols-[1fr_1.5fr] lg:pb-36 xl:grid-cols-[1fr_1.15fr] xl:gap-x-20">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <h1 className="type-title animate-rise max-w-[12ch]">Let’s build something useful.</h1>
           <p
-            className="animate-rise mt-6 max-w-md text-base leading-[1.7] text-muted-foreground md:text-lg"
-            style={{ animationDelay: "120ms" }}
+            className="type-lead animate-rise mt-6 max-w-md text-muted-foreground"
+            style={{ animationDelay: "90ms" }}
           >
             Tell me what you’re trying to build, automate or improve.
           </p>
 
           <ul
-            className="animate-rise mt-12 divide-y divide-border border-y border-border"
+            aria-label="Other ways to reach me"
+            className="animate-rise mt-10 grid gap-y-1 lg:mt-14"
             style={{ animationDelay: "180ms" }}
           >
             {channels.map((c) => (
@@ -67,18 +58,12 @@ function ContactPage() {
                 <a
                   href={c.href}
                   {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group flex items-center justify-between gap-4 py-4"
+                  className="group grid min-h-11 grid-cols-[6.5rem_1fr] items-center"
                 >
-                  <span>
-                    <span className="block text-[13px] text-muted-foreground">{c.label}</span>
-                    <span className="mt-0.5 block text-[15px] text-foreground transition-colors duration-200 group-hover:text-brand">
-                      {c.value}
-                    </span>
+                  <span className="type-small text-muted-foreground">{c.label}</span>
+                  <span className="justify-self-start">
+                    <span className="link-inline">{c.value}</span>
                   </span>
-                  <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-brand transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
                   {c.external && <span className="sr-only">(opens in a new tab)</span>}
                 </a>
               </li>
@@ -86,9 +71,7 @@ function ContactPage() {
           </ul>
         </div>
 
-        <div className="animate-rise lg:pt-2" style={{ animationDelay: "160ms" }}>
-          <ContactForm />
-        </div>
+        <ContactForm />
       </div>
     </SiteLayout>
   );
