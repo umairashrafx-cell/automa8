@@ -25,6 +25,14 @@ export const navLinks = [
   { to: "/services", label: "Services" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
+] as const;
+
+/** The quiet row at the foot of every page. */
+export const footerLinks = [
+  { to: "/privacy", label: "Privacy" },
+  { to: "/terms", label: "Terms" },
+  { to: "/cookies", label: "Cookies" },
+  { to: "/security", label: "Security" },
   // The proposal builder. It asks for a password and the whole /admin branch is noindex,
   // so the link is a shortcut for you, not an entrance for anyone else.
   { to: "/admin", label: "Admin" },

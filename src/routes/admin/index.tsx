@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { createFileRoute, redirect, useRouter, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, FilePlus2, Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
+import { AdminNotice, PipelineSkeleton } from "@/components/admin/ui";
 import {
   loadWorkspace,
   createProposal,
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/admin/")({
     return result;
   },
   component: Dashboard,
+  pendingComponent: PipelineSkeleton,
 });
 
 function Dashboard() {
@@ -27,14 +29,10 @@ function Dashboard() {
   const remove = useServerFn(deleteProposal);
   const [busy, setBusy] = useState("");
   const [confirmDelete, setConfirmDelete] = useState("");
+  const [problem, setProblem] = useState("");
 
   if (!result.ok) {
-    return (
-      <div className="mx-auto max-w-lg rounded-[18px] border border-border bg-card p-8 text-center">
-        <h1 className="text-xl">The proposal area isn&apos;t ready</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{result.message}</p>
-      </div>
-    );
+    return <AdminNotice title="The proposal area isn’t ready" message={result.message} />;
   }
 
   const { proposals, enquiries, nextNumber } = result.data;
@@ -47,15 +45,20 @@ function Dashboard() {
 
   async function startProposal(enquiryId: string) {
     setBusy(enquiryId || "new");
+    setProblem("");
     const created = await create({ data: { enquiryId } }).catch(() => null);
     setBusy("");
     if (created?.ok) {
       await router.navigate({ to: "/admin/proposals/$id", params: { id: created.data.id } });
+    } else {
+      setProblem("The proposal wasn’t created. Check your connection and try again.");
     }
   }
 
   async function changeStatus(id: string, status: string) {
-    await setStatus({ data: { id, status } });
+    setProblem("");
+    const result = await setStatus({ data: { id, status } }).catch(() => null);
+    if (!result?.ok) setProblem("The status wasn’t changed. Check your connection and try again.");
     await router.invalidate();
   }
 
@@ -66,217 +69,183 @@ function Dashboard() {
       return;
     }
     setConfirmDelete("");
-    await remove({ data: { id } });
+    setProblem("");
+    const result = await remove({ data: { id } }).catch(() => null);
+    if (!result?.ok)
+      setProblem("The proposal wasn’t deleted. Check your connection and try again.");
     await router.invalidate();
   }
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Proposals</p>
-          <h1 className="mt-1 text-3xl tracking-[-0.03em]">Pipeline</h1>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <h1 className="type-title">Proposals</h1>
         <button
           type="button"
           onClick={() => startProposal("")}
           disabled={busy !== ""}
           className="btn btn-primary"
         >
-          {busy === "new" ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <FilePlus2 className="size-4" aria-hidden="true" />
-          )}
+          {busy === "new" && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
           New proposal
-          <span className="font-mono text-xs font-normal opacity-70">{nextNumber}</span>
+          <span className="sr-only">, number {nextNumber}</span>
         </button>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Proposals" value={String(proposals.length)} />
-        <Kpi
-          label={`Open pipeline · ${open.length} live`}
-          value={formatUsd(sum(open))}
-          tone="copper"
+      {problem && (
+        <p role="alert" className="mt-6 rounded-[10px] bg-destructive/6 px-5 py-4 text-destructive">
+          {problem}
+        </p>
+      )}
+
+      <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 border-y border-border py-8 lg:grid-cols-4">
+        <Figure label="Open value" value={formatUsd(sum(open))} note={`${open.length} open`} />
+        <Figure
+          label="Accepted value"
+          value={formatUsd(sum(won))}
+          note={`${won.length} accepted`}
         />
-        <Kpi label={`Accepted · ${won.length} won`} value={formatUsd(sum(won))} tone="brand" />
-        <Kpi
+        <Figure label="All proposals" value={String(proposals.length)} />
+        <Figure
           label="Win rate"
           value={proposals.length ? `${Math.round((won.length / proposals.length) * 100)}%` : "—"}
         />
-      </div>
+      </dl>
 
       {enquiriesWithoutProposal.length > 0 && (
-        <section className="mt-10">
-          <h2 className="text-lg">Enquiries waiting for a quote</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+        <section aria-labelledby="waiting" className="mt-14">
+          <h2 id="waiting" className="type-heading">
+            Enquiries waiting for a quote
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
             Straight from the contact form. Starting a proposal copies the client&apos;s details and
             loads the typical build for what they asked for.
           </p>
-          <div className="mt-4 overflow-x-auto rounded-[10px] border border-border">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
-              <thead>
-                <Row head cells={["Received", "Who", "Needs", "Budget", ""]} />
-              </thead>
-              <tbody>
-                {enquiriesWithoutProposal.slice(0, 12).map((e) => (
-                  <tr
-                    key={e.id}
-                    className="border-b border-border last:border-0 hover:bg-secondary/40"
-                  >
-                    <Cell className="whitespace-nowrap text-muted-foreground">
-                      {shortDate(e.createdAt)}
-                    </Cell>
-                    <Cell>
-                      <span className="font-medium">{e.company || e.name}</span>
-                      <span className="block text-xs text-muted-foreground">{e.email}</span>
-                    </Cell>
-                    <Cell className="text-muted-foreground">{e.services.join(", ") || "—"}</Cell>
-                    <Cell className="whitespace-nowrap text-muted-foreground">
-                      {e.budget || "—"}
-                    </Cell>
-                    <Cell className="text-right">
-                      <button
-                        type="button"
-                        onClick={() => startProposal(e.id)}
-                        disabled={busy !== ""}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-border px-3 py-1.5 text-xs font-medium transition-colors hover:border-brand hover:text-brand"
-                      >
-                        {busy === e.id ? (
-                          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <ArrowRight className="size-3.5" aria-hidden="true" />
-                        )}
-                        Create proposal
-                      </button>
-                    </Cell>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="mt-6 border-t border-border">
+            {enquiriesWithoutProposal.slice(0, 12).map((e) => (
+              <li
+                key={e.id}
+                className="grid gap-x-8 gap-y-3 border-b border-border py-5 md:grid-cols-[1.3fr_1.5fr_1fr_auto] md:items-center"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium">{e.company || e.name}</p>
+                  <p className="type-small truncate text-muted-foreground">{e.email}</p>
+                </div>
+                <p className="type-small">{e.services.join(", ") || "Nothing chosen"}</p>
+                <p className="type-small text-muted-foreground">
+                  <span className="block text-foreground">{e.budget || "No budget given"}</span>
+                  {shortDate(e.createdAt)}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => startProposal(e.id)}
+                  disabled={busy !== ""}
+                  className="btn btn-secondary h-11! justify-self-start"
+                >
+                  {busy === e.id && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+                  Create proposal
+                  <span className="sr-only"> for {e.company || e.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      <section className="mt-10">
-        <h2 className="text-lg">All proposals</h2>
+      <section aria-labelledby="all" className="mt-14">
+        <h2 id="all" className="type-heading">
+          All proposals
+        </h2>
         {proposals.length === 0 ? (
-          <div className="mt-4 rounded-[18px] border border-dashed border-border-strong p-10 text-center">
-            <p className="font-display text-base">Nothing quoted yet</p>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-              Start one from an enquiry above, or press New proposal to write one from scratch.
-            </p>
-          </div>
+          <p className="mt-4 max-w-md text-muted-foreground">
+            Nothing quoted yet. Start one from an enquiry above, or choose New proposal to write one
+            from scratch.
+          </p>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-[10px] border border-border">
-            <table className="w-full min-w-[820px] border-collapse text-sm">
-              <thead>
-                <Row
-                  head
-                  cells={["Number", "Client", "Project", "Total", "Status", "Updated", ""]}
-                />
-              </thead>
-              <tbody>
-                {proposals.map((p) => (
-                  <tr
-                    key={p.id}
-                    className="border-b border-border last:border-0 hover:bg-secondary/40"
+          <ul className="mt-6 border-t border-border">
+            {proposals.map((p) => {
+              const client = p.client.company || p.client.name || "No client yet";
+              return (
+                <li
+                  key={p.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 border-b border-border py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,0.8fr)_9.5rem_minmax(0,0.7fr)_auto]"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      to="/admin/proposals/$id"
+                      params={{ id: p.id }}
+                      className="link-inline font-medium"
+                    >
+                      {client}
+                    </Link>
+                    <p className="type-small truncate text-muted-foreground">
+                      <span className="tabular-nums">{p.number}</span>
+                      {p.client.title && `, ${p.client.title}`}
+                    </p>
+                  </div>
+                  <p className="text-right font-medium tabular-nums md:text-left">
+                    {formatUsd(p.totalUsd)}
+                  </p>
+                  <select
+                    value={p.status}
+                    onChange={(e) => void changeStatus(p.id, e.target.value)}
+                    aria-label={`Status of ${p.number}`}
+                    className={`field field-select [--field-h:2.75rem] max-md:max-w-44 ${statusClass(p.status)}`}
                   >
-                    <Cell className="whitespace-nowrap font-mono text-xs">{p.number}</Cell>
-                    <Cell className="font-medium">{p.client.company || p.client.name || "—"}</Cell>
-                    <Cell className="text-muted-foreground">{p.client.title || "—"}</Cell>
-                    <Cell className="whitespace-nowrap tabular-nums">{formatUsd(p.totalUsd)}</Cell>
-                    <Cell>
-                      <select
-                        value={p.status}
-                        onChange={(e) => void changeStatus(p.id, e.target.value)}
-                        aria-label={`Status of ${p.number}`}
-                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClass(p.status)}`}
-                      >
-                        {PROPOSAL_STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {STATUS_LABELS[s]}
-                          </option>
-                        ))}
-                      </select>
-                    </Cell>
-                    <Cell className="whitespace-nowrap text-muted-foreground">
-                      {shortDate(p.updatedAt)}
-                    </Cell>
-                    <Cell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Link
-                          to="/admin/proposals/$id"
-                          params={{ id: p.id }}
-                          className="rounded-[10px] border border-border px-3 py-1.5 text-xs font-medium transition-colors hover:border-brand hover:text-brand"
-                        >
-                          Open
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => void removeProposal(p.id)}
-                          className="rounded-[10px] border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
-                          aria-label={`Delete ${p.number}`}
-                        >
-                          {confirmDelete === p.id ? (
-                            "Confirm"
-                          ) : (
-                            <Trash2 className="size-3.5" aria-hidden="true" />
-                          )}
-                        </button>
-                      </div>
-                    </Cell>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    {PROPOSAL_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {STATUS_LABELS[s]}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="type-small text-muted-foreground max-md:hidden">
+                    {shortDate(p.updatedAt)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void removeProposal(p.id)}
+                    className={`type-small flex h-11 min-w-24 items-center justify-end gap-2 rounded-[10px] transition-colors hover:text-destructive ${
+                      confirmDelete === p.id
+                        ? "font-medium text-destructive"
+                        : "text-muted-foreground"
+                    }`}
+                    aria-label={
+                      confirmDelete === p.id ? `Confirm deleting ${p.number}` : `Delete ${p.number}`
+                    }
+                  >
+                    {confirmDelete === p.id ? (
+                      "Delete it?"
+                    ) : (
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </section>
     </>
   );
 }
 
-function Kpi({ label, value, tone }: { label: string; value: string; tone?: "brand" | "copper" }) {
-  const colour = tone === "brand" ? "text-brand" : tone === "copper" ? "text-copper" : "";
+function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-[10px] border border-border bg-card px-4 py-3.5">
-      <div className={`font-display text-2xl font-bold tracking-[-0.03em] tabular-nums ${colour}`}>
-        {value}
-      </div>
-      <div className="mt-0.5 text-xs text-muted-foreground">{label}</div>
+    <div>
+      <dt className="type-small text-muted-foreground">{label}</dt>
+      <dd className="mt-1">
+        <span className="type-heading block tabular-nums">{value}</span>
+        {note && <span className="type-small text-muted-foreground">{note}</span>}
+      </dd>
     </div>
   );
 }
 
-function Row({ cells, head }: { cells: string[]; head?: boolean }) {
-  return (
-    <tr className="border-b border-border">
-      {cells.map((c, i) => (
-        <th
-          key={i}
-          scope="col"
-          className={`bg-secondary/50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground ${
-            head && (i === 3 || i === cells.length - 1) ? "text-right" : "text-left"
-          }`}
-        >
-          {c}
-        </th>
-      ))}
-    </tr>
-  );
-}
-
-function Cell({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <td className={`px-4 py-3 align-middle ${className}`}>{children}</td>;
-}
-
 function statusClass(status: ProposalStatus) {
-  if (status === "accepted") return "border-brand/40 text-brand";
-  if (status === "sent") return "border-copper/50 text-copper";
-  if (status === "declined") return "border-destructive/40 text-destructive";
-  return "border-border text-muted-foreground";
+  if (status === "accepted") return "text-brand";
+  if (status === "sent") return "text-copper-ink";
+  if (status === "declined") return "text-destructive";
+  return "";
 }
 
 function shortDate(iso: string) {

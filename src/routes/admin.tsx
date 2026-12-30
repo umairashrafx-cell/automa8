@@ -34,27 +34,30 @@ function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur print:hidden">
-        <div className="container-page flex h-16 items-center gap-4">
-          <Link to="/" className="shrink-0">
-            <Wordmark height={22} />
+      <header className="sticky top-0 z-30 border-b border-border bg-background print:hidden">
+        <div className="container-page flex h-16 items-center gap-4 md:h-20 md:gap-10">
+          <Link to="/" aria-label="Back to the Automa8 website" className="shrink-0 rounded-md">
+            <Wordmark height={24} />
           </Link>
-          <span className="hidden rounded-full border border-border px-2.5 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.08em] text-brand sm:inline">
-            Admin
-          </span>
 
           {!onLogin && (
             <>
-              <nav className="ml-auto flex items-center gap-1">
+              <nav aria-label="Admin" className="flex items-center gap-5 max-md:ml-auto md:gap-8">
                 {navLinks.map((link) => (
                   <Link
                     key={link.to}
                     to={link.to}
                     activeOptions={{ exact: link.to === "/admin" }}
-                    activeProps={{ className: "bg-secondary text-foreground" }}
-                    className="rounded-[10px] px-3 py-2 font-display text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                    className="group type-small inline-flex h-11 items-center"
                   >
-                    {link.label}
+                    {({ isActive }) => (
+                      <span
+                        data-active={isActive}
+                        className={`link-line ${isActive ? "text-foreground" : "text-muted-foreground"}`}
+                      >
+                        {link.label}
+                      </span>
+                    )}
                   </Link>
                 ))}
               </nav>
@@ -63,7 +66,7 @@ function AdminLayout() {
                 onClick={handleSignOut}
                 // The label is hidden on narrow screens, so name the button for screen readers.
                 aria-label="Sign out"
-                className="flex items-center gap-1.5 rounded-[10px] border border-border px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+                className="type-small -mr-3 flex h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] px-3 text-muted-foreground transition-colors hover:text-foreground md:ml-auto"
               >
                 <LogOut className="size-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Sign out</span>
@@ -73,7 +76,7 @@ function AdminLayout() {
         </div>
       </header>
 
-      <main className="container-page py-8 print:p-0">
+      <main className="container-page py-10 md:py-14 print:p-0">
         <Outlet />
       </main>
     </div>

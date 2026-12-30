@@ -24,17 +24,17 @@ export function ProposalDocument({
   const money = (usd: number) => formatMoney(usd, pricing);
 
   return (
-    <article className="proposal-doc mx-auto w-full max-w-[860px] rounded-[18px] border border-border bg-card p-6 shadow-[0_10px_40px_rgba(14,22,31,0.06)] sm:p-10 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
+    <article className="proposal-doc mx-auto w-full max-w-[860px] rounded-[18px] border border-border bg-card p-6 sm:p-10 print:max-w-none print:rounded-none print:border-0 print:p-0">
       <header className="flex flex-wrap items-start justify-between gap-5 border-b-2 border-foreground pb-5">
         <div>
           <Wordmark height={26} />
           <p className="mt-2 text-xs text-muted-foreground">Set it once. It keeps running.</p>
         </div>
         <div className="text-right text-[12.5px] text-muted-foreground">
-          <span className="block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
+          <span className="block font-display text-[17px] font-medium text-foreground">
             Payment proposal
           </span>
-          <span className="mt-1 block font-mono text-[13px] text-foreground">
+          <span className="mt-1 block text-[13px] tabular-nums text-foreground">
             {proposal.number}
           </span>
           <span className="mt-1.5 block">{longDate(issued)}</span>
@@ -223,7 +223,7 @@ export function ProposalDocument({
       <footer className="mt-10 flex flex-wrap justify-between gap-x-5 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
         <span>Automa8 — AI systems, websites &amp; business automation</span>
         <span>
-          {contact.email} · {contact.whatsappDisplay} · {SITE_URL.replace("https://", "")}
+          {contact.email}, {contact.whatsappDisplay}, {SITE_URL.replace("https://", "")}
         </span>
       </footer>
     </article>
@@ -273,7 +273,7 @@ function GroupRows({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8 break-inside-avoid">
-      <h2 className="mb-3.5 border-b border-border pb-1.5 font-display text-[15px] uppercase tracking-[0.09em] text-brand">
+      <h2 className="mb-3.5 border-b border-border pb-1.5 font-display text-[19px] font-medium text-foreground">
         {title}
       </h2>
       {children}
@@ -284,9 +284,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Party({ label, name, lines }: { label: string; name: string; lines: string[] }) {
   return (
     <div>
-      <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.11em] text-faint">
-        {label}
-      </div>
+      <div className="mb-1 text-[13px] text-muted-foreground">{label}</div>
       <strong className="block font-display text-[16.5px]">{name}</strong>
       {lines.filter(Boolean).map((line) => (
         <span key={line} className="block text-[13.5px] text-muted-foreground">
@@ -301,7 +299,7 @@ function Th({ children, align = "left" }: { children: React.ReactNode; align?: "
   return (
     <th
       scope="col"
-      className={`border-b border-border px-2.5 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-faint ${
+      className={`border-b border-border px-2.5 pb-2 text-[13px] font-medium text-muted-foreground ${
         align === "right" ? "text-right" : "text-left"
       }`}
     >
@@ -323,7 +321,7 @@ function Signature({ who }: { who: string }) {
   return (
     <div>
       <div className="h-10 border-b border-border-strong" />
-      <div className="mt-1.5 text-xs text-faint">{who}</div>
+      <div className="mt-1.5 text-xs text-muted-foreground">{who}</div>
     </div>
   );
 }

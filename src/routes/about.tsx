@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { PageIntro } from "@/components/PageIntro";
-import { Reveal } from "@/components/Reveal";
 import { CtaSection } from "@/components/CtaSection";
 import { contact, pageHead } from "@/lib/site";
 
@@ -33,7 +31,7 @@ const capabilities = [
   },
   {
     title: "AI",
-    desc: "Assistants and AI features that use a business’s own information — applied where they genuinely help.",
+    desc: "Assistants and AI features that use a business’s own information, applied where they genuinely help.",
   },
   {
     title: "Automation",
@@ -49,121 +47,115 @@ function AboutPage() {
   return (
     <SiteLayout>
       <PageIntro
-        eyebrow="About"
-        title="About Automa8"
+        title="Useful technology, not unnecessary complexity."
         lead="Automa8 is an independent AI, web development and automation studio founded by Umair Ashraf."
       />
 
-      <div className="container-page pb-24 lg:pb-[120px]">
-        <Row title="Philosophy">
-          <p className="text-xl leading-[1.55] text-foreground md:text-2xl">
-            Build useful technology, not unnecessary complexity.
-          </p>
-          <p>
+      <div className="container-page pb-20 md:pb-28">
+        <div className="grid gap-x-16 gap-y-8 border-t border-border pt-14 text-muted-foreground md:grid-cols-2 md:pt-20">
+          <p className="type-lead text-foreground">
             Technology should make a business easier to run and easier to buy from. I start from how
-            the business actually works — its customers, its team, its daily routine — and build
-            only what moves that forward.
+            the business actually works, meaning its customers, its team and its daily routine, and
+            build only what moves that forward.
           </p>
-        </Row>
+          <div className="space-y-5">
+            <p>
+              I work closely and directly with each client, from the first conversation to launch.
+              Real projects come before tool lists: the right technology is whichever solves the
+              problem cleanly and can be maintained afterwards.
+            </p>
+            <p>
+              That means clear scopes, honest advice about what is worth building, and systems that
+              are practical, scalable and designed around real workflows.
+            </p>
+          </div>
+        </div>
+      </div>
 
-        <Row title="Approach">
-          <p>
-            I work closely and directly with each client, from the first conversation to launch.
-            Real projects come before tool lists: the right technology is whichever solves the
-            problem cleanly and can be maintained afterwards.
-          </p>
-          <p>
-            That means clear scopes, honest advice about what is worth building, and systems that
-            are practical, scalable and designed around real workflows.
-          </p>
-        </Row>
-
-        <Row title="How projects are built">
-          <ol className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-5">
+      <section aria-labelledby="process" className="section-y bg-card">
+        <div className="container-page">
+          <h2 id="process" className="type-title">
+            How a project runs
+          </h2>
+          {/* Five steps in order: joined by a line, down the page on a phone and across it on a desk. */}
+          <ol className="mt-12 grid lg:mt-16 lg:grid-cols-5">
             {steps.map((s, i) => (
-              <li key={s.title} className="bg-card p-5">
-                <span className="block text-xs tabular-nums text-faint" aria-hidden>
-                  {String(i + 1).padStart(2, "0")}
+              <li
+                key={s.title}
+                className="relative pb-10 pl-14 last:pb-0 lg:pb-0 lg:pl-0 lg:pr-8 lg:pt-14"
+              >
+                {i < steps.length - 1 && (
+                  <span
+                    className="absolute bottom-0 left-4 top-0 w-px bg-border-strong lg:bottom-auto lg:left-0 lg:right-0 lg:top-4 lg:h-px lg:w-auto"
+                    aria-hidden
+                  />
+                )}
+                <span
+                  className="absolute left-0 top-0 grid h-8 w-8 place-items-center rounded-full border border-border-strong bg-card text-sm tabular-nums"
+                  aria-hidden
+                >
+                  {i + 1}
                 </span>
-                <h3 className="mt-2 text-lg leading-tight text-foreground">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{s.desc}</p>
+                <h3 className="type-subheading">{s.title}</h3>
+                <p className="type-small mt-1.5 max-w-xs text-muted-foreground">{s.desc}</p>
               </li>
             ))}
           </ol>
-        </Row>
+        </div>
+      </section>
 
+      <div className="container-page">
         <Row title="What I work on">
-          <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+          <ul className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
             {capabilities.map((c) => (
-              <li key={c.title} className="border-t border-border pt-5">
-                <h3 className="text-lg leading-snug text-foreground">{c.title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.7] text-muted-foreground">{c.desc}</p>
+              <li key={c.title}>
+                <h3 className="type-subheading">{c.title}</h3>
+                <p className="type-small mt-1.5 text-muted-foreground">{c.desc}</p>
               </li>
             ))}
           </ul>
-          <p className="text-[15px]">
-            See this in practice in the{" "}
-            <Link
-              to="/projects"
-              className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand hover:decoration-brand"
-            >
-              selected projects
+          <p className="mt-10">
+            <Link to="/projects" className="link-inline">
+              See the selected projects
             </Link>
-            .
           </p>
         </Row>
 
-        <Row title="Working globally" last>
-          <p>
-            Automa8 is based in Pakistan and works with businesses anywhere. Projects run remotely
-            over email, WhatsApp and video calls, with regular updates throughout.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
-            <span className="text-foreground">Pakistan · Working Globally</span>
-            <a
-              href={contact.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1 font-medium text-foreground transition-colors duration-200 hover:text-brand"
-            >
-              Umair Ashraf on LinkedIn
-              <ArrowUpRight
-                className="h-4 w-4 text-brand transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                aria-hidden
-              />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          </div>
-          <div className="border-t border-border pt-6">
-            <p className="text-sm text-foreground">Built with modern technology.</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              OpenAI · Claude · n8n · Supabase · Next.js · React · APIs
+        <Row title="Based in Pakistan, working anywhere">
+          <div className="max-w-2xl space-y-5 text-muted-foreground">
+            <p>
+              Projects run remotely over email, WhatsApp and video calls, with regular updates
+              throughout.
+            </p>
+            <p>Built with OpenAI, Claude, n8n, Supabase, Next.js, React and APIs.</p>
+            <p>
+              <a
+                href={contact.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-inline"
+              >
+                Umair Ashraf on LinkedIn
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </p>
           </div>
         </Row>
       </div>
 
       <CtaSection
-        title="Have a business problem worth solving?"
+        title="Have a problem worth solving?"
         text="Tell me what you’re trying to build, automate or improve."
       />
     </SiteLayout>
   );
 }
 
-function Row({ title, children, last }: { title: string; children: ReactNode; last?: boolean }) {
+function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Reveal>
-      <section
-        className={`grid gap-6 border-t border-border py-12 md:py-16 lg:grid-cols-[260px_1fr] lg:gap-16 ${
-          last ? "border-b" : ""
-        }`}
-      >
-        <h2 className="text-2xl leading-tight tracking-[-0.025em] text-foreground">{title}</h2>
-        <div className="max-w-3xl space-y-6 text-base leading-[1.75] text-muted-foreground md:text-lg">
-          {children}
-        </div>
-      </section>
-    </Reveal>
+    <section className="grid gap-x-16 gap-y-8 border-b border-border py-16 last:border-b-0 md:py-24 lg:grid-cols-[1fr_1.6fr]">
+      <h2 className="type-heading max-w-[14ch]">{title}</h2>
+      <div>{children}</div>
+    </section>
   );
 }

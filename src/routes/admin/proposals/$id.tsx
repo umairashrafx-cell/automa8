@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Check, Loader2, Printer } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Loader2, Printer, X } from "lucide-react";
 import { loadProposal, saveProposal } from "@/lib/proposal.functions";
 import { ProposalDocument } from "@/components/admin/ProposalDocument";
+import { AdminNotice, BuilderSkeleton, adminField } from "@/components/admin/ui";
 import { COUNTRIES, currencyFor, rateFor } from "@/lib/budget";
 import { PROJECT_TYPES, TIMELINES } from "@/lib/enquiry";
 import {
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/admin/proposals/$id")({
     return result;
   },
   component: BuilderPage,
+  pendingComponent: BuilderSkeleton,
 });
 
 function BuilderPage() {
@@ -32,13 +34,11 @@ function BuilderPage() {
 
   if (!result.ok) {
     return (
-      <div className="mx-auto max-w-lg rounded-[18px] border border-border bg-card p-8 text-center">
-        <h1 className="text-xl">This proposal didn&apos;t open</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{result.message}</p>
-        <Link to="/admin" className="btn btn-secondary mt-6">
-          Back to pipeline
+      <AdminNotice title="This proposal didn’t open" message={result.message}>
+        <Link to="/admin" className="btn btn-secondary">
+          Back to proposals
         </Link>
-      </div>
+      </AdminNotice>
     );
   }
 
@@ -80,36 +80,45 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <Link
-          to="/admin"
-          className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Pipeline
-        </Link>
-        <span className="font-mono text-xs text-muted-foreground">{proposal.number}</span>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 print:hidden">
+        <div className="min-w-0">
+          <Link
+            to="/admin"
+            className="type-small inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            All proposals
+          </Link>
+          <h1 className="type-heading mt-1">
+            {proposal.client.company || proposal.client.name || "New proposal"}
+          </h1>
+          <p className="type-small mt-1 text-muted-foreground tabular-nums">{proposal.number}</p>
+        </div>
 
-        <div className="ml-auto flex items-center gap-1 rounded-full border border-border bg-card p-1">
+        <div
+          role="group"
+          aria-label="View"
+          className="flex items-center gap-1 rounded-[12px] bg-secondary p-1"
+        >
           <TabButton active={tab === "build"} onClick={() => setTab("build")}>
-            Builder
+            Edit
           </TabButton>
           <TabButton active={tab === "doc"} onClick={() => setTab("doc")}>
-            Proposal
+            Client view
           </TabButton>
         </div>
       </div>
 
       {tab === "doc" ? (
-        <div className="mt-6">
-          <div className="mb-4 flex flex-wrap items-center gap-3 print:hidden">
-            <p className="flex-1 text-sm text-muted-foreground">
-              This is what the client sees. Print it to save a PDF worth sending.
+        <div className="mt-8">
+          <div className="mb-6 flex flex-wrap items-center gap-3 print:hidden">
+            <p className="type-small min-w-60 flex-1 text-muted-foreground">
+              This is what the client sees. Print it to save it as a PDF.
             </p>
             <SaveButton state={state} onSave={onSave} />
             <button type="button" onClick={() => window.print()} className="btn btn-primary">
               <Printer className="size-4" aria-hidden="true" />
-              Print / PDF
+              Print or save PDF
             </button>
           </div>
           <div className="print-area">
@@ -117,13 +126,9 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
           </div>
         </div>
       ) : (
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="flex min-w-0 flex-col gap-5">
-            <Card
-              step="01"
-              title="Client"
-              hint="Carried over from the enquiry where there was one."
-            >
+        <div className="mt-10 grid items-start gap-x-14 gap-y-10 pb-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:pb-0">
+          <div className="min-w-0">
+            <Card title="Client" hint="Carried over from the enquiry where there was one.">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Company / brand">
                   <Text
@@ -198,14 +203,14 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
                         edit((d) => ({ ...d, client: { ...d.client, brief: e.target.value } }))
                       }
                       rows={4}
-                      className={inputClass + " min-h-24 py-2.5 leading-relaxed"}
+                      className={`${adminField} resize-y`}
                     />
                   </Field>
                 </div>
               </div>
             </Card>
 
-            <Card step="02" title="What we're building" hint="Relevant scope groups open below.">
+            <Card title="What we're building" hint="Relevant scope groups open below.">
               <div className="flex flex-wrap gap-2">
                 {PROJECT_TYPES.filter((t) => t !== "Not sure yet").map((type) => {
                   const on = proposal.services.includes(type);
@@ -222,10 +227,8 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
                             : [...d.services, type],
                         }))
                       }
-                      className={`rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${
-                        on
-                          ? "border-brand bg-brand/8 text-foreground"
-                          : "border-border text-muted-foreground hover:border-border-strong hover:text-foreground"
+                      className={`type-small min-h-11 rounded-[10px] border px-4 transition-colors duration-200 hover:border-foreground ${
+                        on ? "border-foreground bg-foreground text-background" : "border-input"
                       }`}
                     >
                       {type}
@@ -235,16 +238,14 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
               </div>
 
               <div className="mt-5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                  Start from a typical build
-                </p>
+                <p className="type-small mb-3 font-medium">Start from a typical build</p>
                 <div className="flex flex-wrap gap-2">
                   {PRESETS.map((preset) => (
                     <button
                       key={preset.name}
                       type="button"
                       onClick={() => applyPreset(preset)}
-                      className="rounded-[10px] border border-dashed border-border-strong px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:border-solid hover:border-copper hover:text-copper"
+                      className="type-small min-h-11 rounded-[10px] bg-secondary px-4 transition-colors hover:bg-border"
                     >
                       {preset.name}
                     </button>
@@ -254,11 +255,10 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
             </Card>
 
             <Card
-              step="03"
-              title="Scope & platforms"
-              hint="Rates come from your rate card — change one here and it applies to this proposal only."
+              title="Scope and platforms"
+              hint="Rates come from your rate card. Change one here and it applies to this proposal only."
             >
-              <div className="flex flex-col gap-2.5">
+              <div className="border-t border-border">
                 {SCOPE_GROUPS.map((group) => (
                   <Group
                     key={group.id}
@@ -274,8 +274,8 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
               </div>
             </Card>
 
-            <Card step="04" title="Monthly care plan" hint="Billed every month after handover.">
-              <div className="rounded-[10px] border border-border">
+            <Card title="Monthly care plan" hint="Billed every month after handover.">
+              <div>
                 {CARE_ITEMS.map((item, i) => {
                   const on = proposal.care.includes(item.key);
                   return (
@@ -304,11 +304,7 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
               </div>
             </Card>
 
-            <Card
-              step="05"
-              title="Money & terms"
-              hint="Currency, adjustments and the payment split."
-            >
+            <Card title="Price and terms" hint="Currency, adjustments and the payment split.">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Currency">
                   <Text
@@ -381,17 +377,16 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
                 </div>
               </div>
 
-              <div className="mt-6">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                  Payment schedule
-                </p>
+              <div className="mt-8">
+                <p className="type-small mb-3 font-medium">Payment schedule</p>
                 <div className="flex flex-col gap-2">
                   {proposal.pricing.milestones.map((stage, i) => (
                     <div
                       key={i}
-                      className="grid grid-cols-[minmax(0,1fr)_84px_36px] items-center gap-2"
+                      className="grid grid-cols-[minmax(0,1fr)_84px_44px] items-center gap-2"
                     >
                       <Text
+                        label={`Name of stage ${i + 1}`}
                         value={stage.label}
                         onChange={(v) =>
                           edit((d) => {
@@ -401,6 +396,7 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
                         }
                       />
                       <Num
+                        label={`Percent due at stage ${i + 1}`}
                         value={stage.pct}
                         onChange={(v) =>
                           edit((d) => {
@@ -419,16 +415,16 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
                           })
                         }
                         aria-label={`Remove stage ${i + 1}`}
-                        className="h-10 rounded-[10px] border border-border text-muted-foreground transition-colors hover:border-destructive hover:text-destructive disabled:opacity-40"
+                        className="grid h-11 place-items-center rounded-[10px] text-muted-foreground transition-colors hover:bg-destructive/8 hover:text-destructive disabled:opacity-40"
                       >
-                        ×
+                        <X className="size-4" aria-hidden="true" />
                       </button>
                     </div>
                   ))}
                 </div>
                 {Math.abs(totals.milestoneTotal - 100) > 0.01 && (
-                  <p className="mt-2 text-xs text-destructive">
-                    Stages add up to {totals.milestoneTotal}% — adjust so they total 100%.
+                  <p role="status" className="type-small mt-3 text-destructive">
+                    Stages add up to {totals.milestoneTotal}%. Adjust them to total 100%.
                   </p>
                 )}
                 {proposal.pricing.milestones.length < 5 && (
@@ -440,86 +436,98 @@ function Builder({ saved, card }: { saved: Saved; card: RateCard }) {
                         return d;
                       })
                     }
-                    className="mt-2.5 rounded-[10px] border border-dashed border-border-strong px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:border-solid hover:text-foreground"
+                    className="type-small mt-3 min-h-11 rounded-[10px] bg-secondary px-4 transition-colors hover:bg-border"
                   >
-                    + Add stage
+                    Add a stage
                   </button>
                 )}
               </div>
 
-              <div className="mt-6">
+              <div className="mt-8">
                 <Field label="Notes for the client" hint="Appears above the terms on the proposal.">
                   <textarea
                     value={proposal.notes}
                     onChange={(e) => edit((d) => ({ ...d, notes: e.target.value }))}
                     rows={3}
-                    className={inputClass + " min-h-20 py-2.5 leading-relaxed"}
+                    className={`${adminField} resize-y`}
                   />
                 </Field>
               </div>
             </Card>
           </div>
 
-          <aside className="flex flex-col gap-3 lg:sticky lg:top-24">
-            <div className="rounded-[18px] border border-border bg-card p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                One-time project total
-              </p>
-              <div className="mt-1 font-display text-[34px] font-bold leading-none tracking-[-0.035em] tabular-nums">
-                {totals.itemCount ? money(totals.totalUsd) : "—"}
-              </div>
-              <p className="mt-1.5 text-[13px] text-muted-foreground">
-                {totals.itemCount
-                  ? `${totals.itemCount} item${totals.itemCount > 1 ? "s" : ""} · suggested ${totals.suggestedWeeks} week${totals.suggestedWeeks > 1 ? "s" : ""}`
-                  : "Tick scope items or load a typical build"}
-              </p>
+          <aside
+            aria-label="Price summary"
+            className="rounded-[18px] bg-card p-6 lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto"
+          >
+            <p className="type-small text-muted-foreground">Project total</p>
+            <p className="type-title mt-1 text-[2.5rem]! tabular-nums" aria-live="polite">
+              {totals.itemCount ? money(totals.totalUsd) : "—"}
+            </p>
+            <p className="type-small mt-2 text-muted-foreground">
+              {totals.itemCount
+                ? `${totals.itemCount} item${totals.itemCount > 1 ? "s" : ""}, about ${totals.suggestedWeeks} week${totals.suggestedWeeks > 1 ? "s" : ""}`
+                : "Tick scope items or start from a typical build."}
+            </p>
 
-              <dl className="mt-4 flex flex-col gap-1.5 border-t border-border pt-3 text-sm">
-                <Row label="Scope subtotal" value={money(totals.subtotalUsd)} />
-                {totals.discountUsd > 0 && (
-                  <Row
-                    label={`Discount ${proposal.pricing.discount}%`}
-                    value={`−${money(totals.discountUsd)}`}
-                    tone="copper"
-                  />
-                )}
-                {totals.rushUsd > 0 && (
-                  <Row label={`Rush ${proposal.pricing.rush}%`} value={money(totals.rushUsd)} />
-                )}
-                {totals.taxUsd > 0 && (
-                  <Row label={`Tax ${proposal.pricing.tax}%`} value={money(totals.taxUsd)} />
-                )}
-                <Row label="Project total" value={money(totals.totalUsd)} strong />
-                {totals.monthlyUsd > 0 && (
-                  <Row label="Care plan" value={`${money(totals.monthlyUsd)} / month`} />
-                )}
-              </dl>
+            <dl className="type-small mt-6 flex flex-col gap-2 border-t border-border pt-5">
+              <Row label="Scope subtotal" value={money(totals.subtotalUsd)} />
+              {totals.discountUsd > 0 && (
+                <Row
+                  label={`Discount ${proposal.pricing.discount}%`}
+                  value={`−${money(totals.discountUsd)}`}
+                  tone="copper"
+                />
+              )}
+              {totals.rushUsd > 0 && (
+                <Row label={`Rush ${proposal.pricing.rush}%`} value={money(totals.rushUsd)} />
+              )}
+              {totals.taxUsd > 0 && (
+                <Row label={`Tax ${proposal.pricing.tax}%`} value={money(totals.taxUsd)} />
+              )}
+              <Row label="Project total" value={money(totals.totalUsd)} strong />
+              {totals.monthlyUsd > 0 && (
+                <Row label="Care plan, monthly" value={money(totals.monthlyUsd)} />
+              )}
+            </dl>
 
-              <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3 text-[13px]">
-                {totals.schedule.map((stage) => (
-                  <div key={stage.label} className="flex justify-between gap-3">
-                    <span className="truncate text-muted-foreground">
-                      {stage.label} · {stage.pct}%
-                    </span>
-                    <span className="whitespace-nowrap tabular-nums">{money(stage.amountUsd)}</span>
-                  </div>
-                ))}
-              </div>
+            <dl className="type-small mt-5 flex flex-col gap-2 border-t border-border pt-5">
+              {totals.schedule.map((stage) => (
+                <div key={stage.label} className="flex justify-between gap-3">
+                  <dt className="truncate text-muted-foreground">
+                    {stage.label} ({stage.pct}%)
+                  </dt>
+                  <dd className="whitespace-nowrap tabular-nums">{money(stage.amountUsd)}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-7 hidden flex-col gap-3 lg:flex">
+              <SaveButton state={state} onSave={onSave} full />
+              <button
+                type="button"
+                onClick={() => setTab("doc")}
+                className="btn btn-secondary w-full"
+              >
+                Open client view
+              </button>
             </div>
-
-            <SaveButton state={state} onSave={onSave} full />
-            <button
-              type="button"
-              onClick={() => setTab("doc")}
-              className="btn btn-secondary w-full"
-            >
-              Open proposal
-            </button>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Totals are stored in US dollars, so the pipeline stays comparable whatever currency a
+            <p className="mt-5 text-sm leading-normal text-muted-foreground">
+              Totals are stored in US dollars, so the list stays comparable whatever currency a
               proposal was quoted in.
             </p>
           </aside>
+
+          {/* On a phone the total and Save stay in reach while the form scrolls. */}
+          <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+            <p className="min-w-0">
+              <span className="block text-sm text-muted-foreground">Project total</span>
+              <span className="type-subheading block truncate tabular-nums">
+                {totals.itemCount ? money(totals.totalUsd) : "—"}
+              </span>
+            </p>
+            <SaveButton state={state} onSave={onSave} />
+          </div>
         </div>
       )}
     </>
@@ -553,27 +561,28 @@ function Group({
   );
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-border">
+    <div className="border-b border-border">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2.5 bg-secondary/40 px-3.5 py-3 text-left transition-colors hover:bg-secondary"
+        aria-expanded={open}
+        className="group flex min-h-14 w-full items-center gap-3 rounded-md py-3 text-left"
       >
-        <span
-          className={`text-[10px] text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
-        >
-          ▶
+        <ChevronRight
+          className={`size-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-90" : ""}`}
+          aria-hidden="true"
+        />
+        <span className="min-w-0 flex-1 font-display font-medium">
+          {name}
+          {relevant && (
+            <span className="ml-2.5 font-sans text-sm font-normal text-copper-ink">Suggested</span>
+          )}
         </span>
-        <span className="min-w-0 flex-1 font-display text-[15px] font-semibold">{name}</span>
-        {relevant && (
-          <span className="shrink-0 rounded-full border border-copper/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.07em] text-copper">
-            relevant
-          </span>
-        )}
-        <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+        <span className="type-small shrink-0 text-right text-muted-foreground tabular-nums">
           {picked.length ? (
             <>
-              <b className="font-medium text-brand">{picked.length}</b> · {money(subtotal)}
+              <span className="text-foreground">{picked.length} picked</span>
+              <span className="ml-3 hidden sm:inline">{money(subtotal)}</span>
             </>
           ) : (
             `${items.length} options`
@@ -582,7 +591,7 @@ function Group({
       </button>
 
       {open && (
-        <div>
+        <div className="pb-4">
           {items.map((item, i) => (
             <ItemRow
               key={item.key}
@@ -642,27 +651,27 @@ function ItemRow({
 }) {
   return (
     <div
-      className={`grid grid-cols-[20px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3.5 py-2.5 sm:grid-cols-[20px_minmax(0,1fr)_104px_112px] ${
-        first ? "" : "border-t border-border"
-      } ${on ? "bg-brand/5" : ""}`}
+      className={`grid grid-cols-[24px_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 rounded-[10px] px-3 py-3 transition-colors duration-200 sm:grid-cols-[24px_minmax(0,1fr)_144px_136px] ${
+        first ? "" : "mt-0.5"
+      } ${on ? "bg-secondary" : "hover:bg-secondary/50"}`}
     >
       <input
         type="checkbox"
         checked={on}
         onChange={onToggle}
         id={`item-${item.key}`}
-        className="size-[18px] accent-signal"
+        className="size-5 cursor-pointer accent-brand"
       />
       <label htmlFor={`item-${item.key}`} className="min-w-0 cursor-pointer">
-        <span className="block text-[15px] font-medium leading-snug">{item.label}</span>
-        <span className="block text-xs leading-snug text-muted-foreground">{item.note}</span>
+        <span className="block font-medium leading-snug">{item.label}</span>
+        <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{item.note}</span>
       </label>
 
       {qty === null ? (
         <span className="hidden sm:block" />
       ) : (
         <div
-          className={`col-start-2 flex items-center gap-1.5 sm:col-start-3 ${on ? "" : "opacity-40"}`}
+          className={`col-start-2 flex items-center gap-2 sm:col-start-3 ${on ? "" : "max-sm:hidden"}`}
         >
           <input
             type="number"
@@ -671,16 +680,16 @@ function ItemRow({
             disabled={!on}
             onChange={(e) => onQty(Math.max(1, Math.round(Number(e.target.value) || 1)))}
             aria-label={`Quantity for ${item.label}`}
-            className="w-16 rounded-[6px] border border-input bg-background px-2 py-1.5 text-right font-mono text-xs outline-none focus:border-brand"
+            className={`${adminField} w-16! px-2! text-right tabular-nums`}
           />
-          <span className="truncate font-mono text-[10px] text-muted-foreground">{item.unit}</span>
+          <span className="truncate text-sm text-muted-foreground">{item.unit}</span>
         </div>
       )}
 
       <div
-        className={`col-start-2 flex items-center gap-1.5 sm:col-start-4 ${on ? "" : "opacity-40"}`}
+        className={`col-start-2 flex items-center gap-2 sm:col-start-4 ${on ? "" : "max-sm:hidden"}`}
       >
-        <span className="font-mono text-[11px] text-muted-foreground">{currency}</span>
+        <span className="text-sm text-muted-foreground">{currency}</span>
         <input
           type="number"
           min={0}
@@ -688,7 +697,7 @@ function ItemRow({
           disabled={!on}
           onChange={(e) => onPrice(Math.max(0, Number(e.target.value) || 0) / rate)}
           aria-label={`Rate for ${item.label}`}
-          className="w-full min-w-0 rounded-[6px] border border-input bg-background px-2 py-1.5 text-right font-mono text-xs outline-none focus:border-brand"
+          className={`${adminField} px-2! text-right tabular-nums max-sm:max-w-36`}
         />
       </div>
     </div>
@@ -697,27 +706,19 @@ function ItemRow({
 
 /* -------------------------------------------------------------------------- small pieces */
 
-const inputClass =
-  "w-full min-w-0 rounded-[10px] border border-input bg-background px-3 py-2.5 text-[15px] outline-none transition-colors hover:border-border-strong focus:border-brand";
-
 function Card({
-  step,
   title,
   hint,
   children,
 }: {
-  step: string;
   title: string;
   hint: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[18px] border border-border bg-card p-5 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-mono text-[11px] tracking-[0.06em] text-brand">{step}</span>
-        <h2 className="text-lg">{title}</h2>
-        <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">{hint}</p>
-      </div>
+    <section className="border-t border-border py-9 first:border-t-0 first:pt-0">
+      <h2 className="type-heading text-2xl!">{title}</h2>
+      <p className="type-small mb-6 mt-1 text-muted-foreground">{hint}</p>
       {children}
     </section>
   );
@@ -734,9 +735,9 @@ function Field({
 }) {
   return (
     <label className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground">
+      <span className="type-small font-medium">
         {label}
-        {hint && <span className="ml-1.5 font-normal normal-case tracking-normal">{hint}</span>}
+        {hint && <span className="ml-2 font-normal text-muted-foreground">{hint}</span>}
       </span>
       {children}
     </label>
@@ -748,7 +749,10 @@ function Text({
   onChange,
   type = "text",
   placeholder,
+  label,
 }: {
+  /** Only for a field with no visible label of its own. */
+  label?: string;
   value: string;
   onChange: (value: string) => void;
   type?: string;
@@ -759,8 +763,9 @@ function Text({
       type={type}
       value={value}
       placeholder={placeholder}
+      aria-label={label}
       onChange={(e) => onChange(e.target.value)}
-      className={inputClass}
+      className={adminField}
     />
   );
 }
@@ -769,7 +774,9 @@ function Num({
   value,
   onChange,
   step = 1,
+  label,
 }: {
+  label?: string;
   value: number;
   onChange: (value: number) => void;
   step?: number;
@@ -779,8 +786,9 @@ function Num({
       type="number"
       value={value}
       step={step}
+      aria-label={label}
       onChange={(e) => onChange(Number(e.target.value) || 0)}
-      className={inputClass + " text-right font-mono text-sm tabular-nums"}
+      className={`${adminField} text-right tabular-nums`}
     />
   );
 }
@@ -795,7 +803,11 @@ function Select({
   options: [string, string][];
 }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className={`${adminField} field-select`}
+    >
       {options.map(([v, label]) => (
         <option key={v} value={v}>
           {label}
@@ -819,8 +831,8 @@ function TabButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full px-3.5 py-1.5 font-display text-[13px] font-semibold transition-colors ${
-        active ? "bg-signal text-[#04120e]" : "text-muted-foreground hover:text-foreground"
+      className={`type-small min-h-10 rounded-[9px] px-4 font-medium transition-colors duration-200 ${
+        active ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground"
       }`}
     >
       {children}
@@ -850,7 +862,7 @@ function SaveButton({
       type="button"
       onClick={onSave}
       disabled={state === "saving" || state === "clean"}
-      className={`btn ${state === "error" ? "btn-secondary" : "btn-primary"} ${full ? "w-full" : ""}`}
+      className={`btn ${state === "error" || state === "clean" ? "btn-secondary" : "btn-primary"} ${full ? "w-full" : ""}`}
     >
       {state === "saving" && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
       {state === "clean" && <Check className="size-4" aria-hidden="true" />}
@@ -872,12 +884,12 @@ function Row({
 }) {
   return (
     <div
-      className={`flex justify-between gap-3 ${strong ? "font-semibold" : "text-muted-foreground"}`}
+      className={`flex justify-between gap-3 ${strong ? "font-medium" : "text-muted-foreground"}`}
     >
       <dt>{label}</dt>
       <dd
         className={`whitespace-nowrap tabular-nums ${
-          strong ? "text-brand" : tone === "copper" ? "text-copper" : "text-foreground"
+          tone === "copper" ? "text-copper-ink" : "text-foreground"
         }`}
       >
         {value}

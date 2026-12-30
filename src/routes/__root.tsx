@@ -1,34 +1,38 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
+  Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { SiteLayout } from "../components/SiteLayout";
+import { contact } from "../lib/site";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <img
-          src="/logo/automa8-wordmark-light.svg"
-          alt="Automa8"
-          width={150}
-          height={29}
-          className="mx-auto h-[29px] w-auto"
-        />
-        <h1 className="mt-8 text-7xl tracking-[-0.035em] text-foreground">404</h1>
-        <p className="mt-3 text-base text-muted-foreground">This page doesn&apos;t exist.</p>
-        <a href="/" className="btn btn-primary mt-8">
-          Go home
-        </a>
+    <SiteLayout>
+      <div className="container-page section-y">
+        <h1 className="type-display max-w-[12ch]">This page doesn&apos;t exist.</h1>
+        <p className="type-lead mt-7 max-w-md text-muted-foreground">
+          The address may have changed, or the link may be wrong.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Link to="/" className="btn btn-primary">
+            Go to the homepage
+          </Link>
+          <Link to="/projects" className="link-inline">
+            See our projects
+          </Link>
+        </div>
       </div>
-    </div>
+    </SiteLayout>
   );
 }
 
@@ -39,20 +43,34 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl text-foreground">This page didn&apos;t load</h1>
-        <button
-          onClick={() => {
-            router.invalidate();
-            reset();
-          }}
-          className="btn btn-primary mt-6"
-        >
-          Try again
-        </button>
-      </div>
-    </div>
+    <main className="container-page flex min-h-screen flex-col justify-center py-16">
+      {/* Kept free of shared components: one of them may be what failed. */}
+      <img
+        src="/logo/automa8-wordmark-light.svg"
+        alt="Automa8"
+        width={150}
+        height={29}
+        className="h-[29px] w-auto self-start"
+      />
+      <h1 className="type-title mt-12 max-w-[16ch]">This page didn&apos;t load.</h1>
+      <p className="type-lead mt-6 max-w-md text-muted-foreground">
+        Check your connection, then try again. If it keeps happening, write to{" "}
+        <a href={`mailto:${contact.email}`} className="link-inline">
+          {contact.email}
+        </a>
+        .
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          router.invalidate();
+          reset();
+        }}
+        className="btn btn-primary mt-10 self-start"
+      >
+        Try again
+      </button>
+    </main>
   );
 }
 
@@ -115,7 +133,14 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
+      <RouteProgress />
       <Outlet />
     </QueryClientProvider>
   );
+}
+
+/** A thin line along the top while the next page is loading. */
+function RouteProgress() {
+  const pending = useRouterState({ select: (s) => s.status === "pending" });
+  return pending ? <div className="route-progress print:hidden" aria-hidden /> : null;
 }
