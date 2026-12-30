@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { FaLinkedinIn } from "react-icons/fa6";
 import { SiteLayout } from "@/components/SiteLayout";
 import { PageIntro } from "@/components/PageIntro";
 import { CtaSection } from "@/components/CtaSection";
@@ -49,6 +50,18 @@ function AboutPage() {
       <PageIntro
         title="Useful technology, not unnecessary complexity."
         lead="Automa8 is an independent AI, web development and automation studio founded by Umair Ashraf."
+        action={
+          <a
+            href={contact.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-secondary"
+          >
+            <FaLinkedinIn className="h-4 w-4" aria-hidden />
+            Umair Ashraf on LinkedIn
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        }
       />
 
       <div className="container-page pb-20 md:pb-28">
@@ -128,17 +141,6 @@ function AboutPage() {
               throughout.
             </p>
             <p>Built with OpenAI, Claude, n8n, Supabase, Next.js, React and APIs.</p>
-            <p>
-              <a
-                href={contact.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-inline"
-              >
-                Umair Ashraf on LinkedIn
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </p>
           </div>
         </Row>
       </div>
