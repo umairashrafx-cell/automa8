@@ -19,19 +19,22 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       await import("./enquiry.server");
     const enquiry = parsed.data;
 
-    // Store first (the source of truth), then notify by email if Resend is configured.
+    const succeeded = (work: Promise<void>) =>
+      work.then(
+        () => true,
+        (error: unknown) => {
+          console.error(error);
+          return false;
+        },
+      );
+
+    // Store first (the source of truth), then notify by email if Resend is configured, so the
+    // email can warn when the enquiry wasn't stored.
     // The visitor sees success if either one got the enquiry through.
-    const [saved, emailed] = await Promise.allSettled([
-      saveEnquiry(enquiry),
-      emailConfigured() ? sendEnquiryEmail(enquiry) : Promise.reject(new Error("email off")),
-    ]);
+    const saved = await succeeded(saveEnquiry(enquiry));
+    const emailed = emailConfigured() && (await succeeded(sendEnquiryEmail(enquiry, saved)));
 
-    if (saved.status === "rejected") console.error(saved.reason);
-    if (emailed.status === "rejected" && emailConfigured()) console.error(emailed.reason);
-
-    if (saved.status === "rejected" && emailed.status === "rejected") {
-      return { ok: false, reason: "unavailable" };
-    }
+    if (!saved && !emailed) return { ok: false, reason: "unavailable" };
 
     // Only confirm once the enquiry is safely in. A failed confirmation never fails the enquiry.
     if (emailConfigured()) {

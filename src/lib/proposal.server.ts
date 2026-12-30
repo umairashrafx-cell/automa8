@@ -47,6 +47,18 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
+/**
+ * One small read from each table. Supabase pauses free projects that see too little database
+ * activity over a week, so /api/keep-alive runs this every day. Throws if any read fails.
+ */
+export async function pingDatabase(): Promise<void> {
+  await Promise.all(
+    ["enquiries", "proposals", "rate_card"].map((table) =>
+      request(`${table}?limit=1`, { signal: AbortSignal.timeout(20_000) }),
+    ),
+  );
+}
+
 /* -------------------------------------------------------------------------- proposals */
 
 type ProposalRecord = {
