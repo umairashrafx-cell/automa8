@@ -90,8 +90,11 @@ function eyebrow(text: string) {
   return `<p style="margin:0 0 8px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:${brand.ink};font-weight:600;">${text}</p>`;
 }
 
+const NOT_SAVED =
+  "This enquiry was not saved in the database, so it won't appear in Admin. This email is the only copy. Check in Supabase that the Automa8 project is running.";
+
 /** Sent to hello@automa8.co for every enquiry. */
-export function notificationEmail(e: Enquiry) {
+export function notificationEmail(e: Enquiry, saved: boolean) {
   const rows: [string, string][] = [
     ["Name", e.name],
     ["Email", e.email],
@@ -99,7 +102,12 @@ export function notificationEmail(e: Enquiry) {
   if (e.company) rows.push(["Business", e.company]);
   rows.push(...enquiryDetails(e));
 
+  const warning = saved
+    ? ""
+    : `<p style="margin:0 0 24px;padding:14px 16px;border:1px solid #E3B9B9;border-radius:10px;background:#FBF1F1;color:#B83232;font-size:14px;">${NOT_SAVED}</p>`;
+
   const body = `
+    ${warning}
     ${eyebrow("New enquiry")}
     <h1 style="margin:0 0 20px;font-size:22px;line-height:1.3;letter-spacing:-0.02em;">${escapeHtml(e.name)}${e.company ? ` · ${escapeHtml(e.company)}` : ""}</h1>
     ${detailsTable(rows)}
@@ -110,7 +118,7 @@ export function notificationEmail(e: Enquiry) {
 
   return {
     html: layout({ preheader: `${e.name} sent a project enquiry`, body }),
-    text: `New project enquiry from automa8.co\n\n${formatEnquiry(e)}`,
+    text: `${saved ? "" : `${NOT_SAVED}\n\n`}New project enquiry from automa8.co\n\n${formatEnquiry(e)}`,
   };
 }
 

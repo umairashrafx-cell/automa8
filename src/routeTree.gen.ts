@@ -21,6 +21,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminRatesRouteImport } from './routes/admin/rates'
+import { Route as ApiKeepAliveRouteImport } from './routes/api/keep-alive'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects/$slug'
 import { Route as AdminProposalsIdRouteImport } from './routes/admin/proposals/$id'
@@ -85,6 +86,11 @@ const AdminRatesRoute = AdminRatesRouteImport.update({
   path: '/rates',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiKeepAliveRoute = ApiKeepAliveRouteImport.update({
+  id: '/api/keep-alive',
+  path: '/api/keep-alive',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/rates': typeof AdminRatesRoute
+  '/api/keep-alive': typeof ApiKeepAliveRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/rates': typeof AdminRatesRoute
+  '/api/keep-alive': typeof ApiKeepAliveRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/projects': typeof ProjectsIndexRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/rates': typeof AdminRatesRoute
+  '/api/keep-alive': typeof ApiKeepAliveRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/login'
     | '/admin/rates'
+    | '/api/keep-alive'
     | '/projects/$slug'
     | '/admin/'
     | '/projects/'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/login'
     | '/admin/rates'
+    | '/api/keep-alive'
     | '/projects/$slug'
     | '/admin'
     | '/projects'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/login'
     | '/admin/rates'
+    | '/api/keep-alive'
     | '/projects/$slug'
     | '/admin/'
     | '/projects/'
@@ -215,6 +227,7 @@ export interface RootRouteChildren {
   SecurityRoute: typeof SecurityRoute
   ServicesRoute: typeof ServicesRoute
   TermsRoute: typeof TermsRoute
+  ApiKeepAliveRoute: typeof ApiKeepAliveRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
 }
@@ -305,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRatesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/keep-alive': {
+      id: '/api/keep-alive'
+      path: '/api/keep-alive'
+      fullPath: '/api/keep-alive'
+      preLoaderRoute: typeof ApiKeepAliveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/': {
       id: '/projects/'
       path: '/projects'
@@ -355,6 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
   SecurityRoute: SecurityRoute,
   ServicesRoute: ServicesRoute,
   TermsRoute: TermsRoute,
+  ApiKeepAliveRoute: ApiKeepAliveRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
 }

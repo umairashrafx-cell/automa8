@@ -33,6 +33,8 @@ export async function saveEnquiry(e: Enquiry): Promise<void> {
       project: e.project,
       source: "automa8.co",
     }),
+    // The notification waits for this, so an unreachable database must fail quickly.
+    signal: AbortSignal.timeout(8_000),
   });
 
   if (!response.ok) {
@@ -88,13 +90,16 @@ async function sendEmail(message: {
   }
 }
 
-/** Notification to the Automa8 inbox. Replying goes to the person who enquired. */
-export async function sendEnquiryEmail(e: Enquiry): Promise<void> {
+/**
+ * Notification to the Automa8 inbox. Replying goes to the person who enquired. When the enquiry
+ * couldn't be stored, the email says so: it is then the only copy.
+ */
+export async function sendEnquiryEmail(e: Enquiry, saved: boolean): Promise<void> {
   await sendEmail({
     to: inbox(),
     replyTo: e.email,
-    subject: `New project enquiry — ${e.name}${e.company ? ` (${e.company})` : ""}`,
-    ...notificationEmail(e),
+    subject: `${saved ? "" : "[Not saved] "}New project enquiry — ${e.name}${e.company ? ` (${e.company})` : ""}`,
+    ...notificationEmail(e, saved),
   });
 }
 
