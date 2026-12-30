@@ -23,7 +23,7 @@ function PrivacyPolicy() {
       <p>
         When you contact Automa8 via our website, WhatsApp, or email, we collect information you
         provide directly — such as your name, email, business or company name, a description of what
-        you want to build, an optional budget, and message content — to respond to your inquiry and
+        you want to build, an optional budget, and message content — to respond to your enquiry and
         deliver our services.
       </p>
 

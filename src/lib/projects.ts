@@ -500,7 +500,7 @@ export const projects: Project[] = [
       "This is an internal Automa8 system, so there is no public link. It is not a product, a signal service or financial advice. The strategies are still being tested on paper, and none is cleared for live trading yet.",
     cover: {
       base: "/work/scalping",
-      alt: "Coin overview in the scalping system: live prices, setup status, entry, stop and target levels, with a label saying the levels are research and not trade signals",
+      alt: "Bitcoin page in the scalping system: the live price between estimated liquidation zones, with no setup active and a note saying it is not a trade signal",
       kind: "desktop",
     },
     caseStudy: {
@@ -587,16 +587,11 @@ export const projects: Project[] = [
       ],
       gallery: [
         {
-          base: "/work/automa8-scalping-system/coin",
-          caption: "Single coin view with setup levels and estimated liquidation zones",
-          alt: "Bitcoin page in the scalping system with stop, entry and target levels on a vertical price scale",
+          base: "/work/automa8-scalping-system/risk-limits",
+          caption: "Risk limits for the whole system, with no trade as the default",
+          alt: "Strategies page showing that the default is no trade, above limits for daily and weekly loss, drawdown, positions, open risk and leverage",
           kind: "desktop",
-        },
-        {
-          base: "/work/automa8-scalping-system/strategies",
-          caption: "Strategy status: all three are switched off until one passes validation",
-          alt: "Strategies page showing scalping, intraday and swing marked as disabled, with the missing evidence and risk limits for each",
-          kind: "desktop",
+          height: 816,
         },
         {
           base: "/work/automa8-scalping-system/market",
