@@ -132,19 +132,19 @@ export function confirmationEmail(e: Enquiry) {
   const rows = enquiryDetails({ ...e, currentSite: "" });
 
   const body = `
-    ${eyebrow("Inquiry received")}
+    ${eyebrow("Enquiry received")}
     <h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;letter-spacing:-0.02em;">Thank you${name ? `, ${escapeHtml(name)}` : ""}.</h1>
-    <p style="margin:0 0 16px;">Your project inquiry has reached Automa8. I'll read through it and get back to you soon at this email address.</p>
+    <p style="margin:0 0 16px;">Your project enquiry has reached Automa8. I'll read through it and get back to you soon at this email address.</p>
     <p style="margin:0 0 24px;">If you'd like to add anything in the meantime, just reply to this email.</p>
     ${rows.length ? `<p style="margin:0 0 8px;color:${brand.muted};font-size:14px;">What you sent</p>${detailsTable(rows)}` : ""}
     <div style="height:28px;line-height:28px;">&nbsp;</div>
-    ${button(whatsappLink("Hi, I've just sent a project inquiry through your website."), "Message on WhatsApp")}
+    ${button(whatsappLink("Hi, I've just sent a project enquiry through your website."), "Message on WhatsApp")}
     <p style="margin:24px 0 0;">Best,<br>Umair Ashraf<br><span style="color:${brand.muted};">Automa8</span></p>`;
 
   const text = [
     `Thank you${name ? `, ${name}` : ""}.`,
     "",
-    "Your project inquiry has reached Automa8. I'll read through it and get back to you soon at this email address.",
+    "Your project enquiry has reached Automa8. I'll read through it and get back to you soon at this email address.",
     "If you'd like to add anything in the meantime, just reply to this email.",
     "",
     "What you sent:",
@@ -159,9 +159,9 @@ export function confirmationEmail(e: Enquiry) {
   ].join("\n");
 
   return {
-    subject: "Thanks for your inquiry — Automa8",
+    subject: "Thanks for your enquiry — Automa8",
     html: layout({
-      preheader: "Your inquiry has reached Automa8. I'll get back to you soon.",
+      preheader: "Your enquiry has reached Automa8. I'll get back to you soon.",
       body,
     }),
     text,
